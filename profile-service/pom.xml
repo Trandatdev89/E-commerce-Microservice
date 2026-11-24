@@ -27,10 +27,24 @@
 		<url/>
 	</scm>
 	<dependencies>
+        <!-- @Valid cho request body (vd UpdateProfileRequest) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
 		<dependency>
 			<groupId>com.project01</groupId>
 			<artifactId>common-core</artifactId>
 		</dependency>
+        <!-- Contract (hợp đồng) của các service liên quan -->
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>identity-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>profile-contract</artifactId>
+        </dependency>
 		<dependency>
 			<groupId>com.project01</groupId>
 			<artifactId>common-security-jwt</artifactId>

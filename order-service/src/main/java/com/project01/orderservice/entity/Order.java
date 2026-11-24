@@ -2,7 +2,7 @@ package com.project01.orderservice.entity;
 
 import com.project01.common.core.entity.AuditEntity;
 import com.project01.orderservice.enums.OrderStatus;
-import com.project01.orderservice.enums.PaymentMethod;
+import com.project01.contract.payment.PaymentMethod;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;

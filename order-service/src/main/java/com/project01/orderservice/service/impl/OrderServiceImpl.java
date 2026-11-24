@@ -1,13 +1,22 @@
 package com.project01.orderservice.service.impl;
 
 import com.project01.common.core.exception.BusinessException;
-import com.project01.event.dto.OrderConfirm;
+import com.project01.contract.cart.client.CartClient;
+import com.project01.contract.identity.client.AccountClient;
+import com.project01.contract.order.event.OrderCustomer;
+import com.project01.contract.order.event.OrderLineItem;
+import com.project01.contract.order.event.OrderPlacedEvent;
+import com.project01.contract.payment.client.PaymentClient;
+import com.project01.contract.payment.dto.CreatePaymentRequest;
+import com.project01.contract.payment.dto.PaymentCustomer;
+import com.project01.contract.product.client.ProductClient;
+import com.project01.contract.product.dto.PurchaseItemRequest;
+import com.project01.contract.product.dto.PurchaseItemResponse;
+import com.project01.contract.profile.client.ProfileClient;
+import com.project01.contract.profile.dto.ProfileResponse;
 import com.project01.orderservice.convertor.OrderConvertor;
-import com.project01.orderservice.dto.payment.PaymentDTO;
 import com.project01.orderservice.dto.request.OrderRequest;
-import com.project01.orderservice.dto.request.PurchaseRequest;
 import com.project01.orderservice.dto.response.OrderResponse;
-import com.project01.orderservice.dto.response.PurchaseResponse;
 import com.project01.orderservice.entity.Order;
 import com.project01.orderservice.entity.OrderStatusHistory;
 import com.project01.orderservice.enums.OrderStatus;
@@ -17,7 +26,6 @@ import com.project01.orderservice.repository.CancelReasonRepository;
 import com.project01.orderservice.repository.OrderItemRepository;
 import com.project01.orderservice.repository.OrderRepository;
 import com.project01.orderservice.repository.OrderStatusHistoryRepository;
-import com.project01.orderservice.repository.httpClient.*;
 import com.project01.orderservice.service.OrderService;
 import com.project01.orderservice.utils.ReferenceOrder;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +35,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import com.project01.contract.cart.client.CartClient;
+import com.project01.contract.identity.client.AccountClient;
+import com.project01.contract.payment.client.PaymentClient;
+import com.project01.contract.product.client.ProductClient;
+import com.project01.contract.profile.client.ProfileClient;
 
 @Service
 @Slf4j
@@ -51,15 +64,13 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public OrderResponse createOrder(OrderRequest orderRequest) {
         //Kiem tra khach hang ton tai:
-        accountClient.getAccount(orderRequest.getCustomerId()).getData();
-
+        accountClient.getAccountById(orderRequest.getCustomerId()).getData();
         //Lay ra profile cua khach hang bao gom email:
-        var profileResponse = profileClient.getProfileByUserId(orderRequest.getCustomerId()).getData();
-
+        ProfileResponse profile = profileClient.getProfileByUserId(orderRequest.getCustomerId()).getData();
         //Chot gia tung SKU tu product-service, khong tin gia client gui len:
-        List<PurchaseResponse> purchases = productClient.purchaseProduct(orderRequest.getPurchaseRequests()).getData();
+        List<PurchaseItemResponse> purchases = productClient.purchase(orderRequest.getItems()).getData();
         BigDecimal subtotal = purchases.stream()
-                .map(PurchaseResponse::getLineTotal)
+                .map(PurchaseItemResponse::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         //Luu don hang, chi tiet don va lich su trang thai:
@@ -73,29 +84,51 @@ public class OrderServiceImpl implements OrderService {
                 .build());
 
         //Thuc hien thanh toan :
-        paymentClient.createPayment(PaymentDTO.builder()
+        paymentClient.createPayment(CreatePaymentRequest.builder()
                 .orderId(order.getId())
-                .orderReference(order.getOrderCode())
+                .orderCode(order.getOrderCode())
                 .amount(order.getTotalAmount())
                 .paymentMethod(order.getPaymentMethod())
                 .customerId(order.getCustomerId())
-                .customer(profileResponse)
+                .customer(PaymentCustomer.builder()
+                        .id(profile.getUserid())
+                        .firstName(profile.getFirstName())
+                        .lastName(profile.getLastName())
+                        .email(profile.getEmail())
+                        .build())
                 .build());
 
         //Xoa san pham trong gio hang sau khi dat hang thanh cong:
-        List<Long> skuIds = orderRequest.getPurchaseRequests().stream().map(PurchaseRequest::getSkuId).toList();
-        cartClient.deleteItemFromCart(skuIds, orderRequest.getCustomerId());
+        List<Long> skuIds = orderRequest.getItems().stream().map(PurchaseItemRequest::getSkuId).toList();
+        cartClient.removeItems(skuIds, orderRequest.getCustomerId());
 
-        orderProducer.sendOrderConfirm(OrderConfirm.builder()
+        orderProducer.sendOrderPlaced(OrderPlacedEvent.builder()
                 .customerId(order.getCustomerId())
-                .orderReference(order.getOrderCode())
+                .orderCode(order.getOrderCode())
                 .paymentMethod(order.getPaymentMethod())
-                .products(purchases)
                 .totalAmount(order.getTotalAmount())
-                .customer(profileResponse)
+                .customer(OrderCustomer.builder()
+                        .firstName(profile.getFirstName())
+                        .lastName(profile.getLastName())
+                        .email(profile.getEmail())
+                        .build())
+                .items(purchases.stream().map(OrderServiceImpl::toLineItem).toList())
                 .build());
 
         return orderConvertor.toOrderResponse(order, orderItemRepository.findAllByOrderId(order.getId()));
+    }
+
+    private static OrderLineItem toLineItem(PurchaseItemResponse purchase) {
+        return OrderLineItem.builder()
+                .skuId(purchase.getSkuId())
+                .skuCode(purchase.getSkuCode())
+                .productName(purchase.getProductName())
+                .skuName(purchase.getSkuName())
+                .imageUrl(purchase.getImageUrl())
+                .unitPrice(purchase.getUnitPrice())
+                .quantity(purchase.getQuantity())
+                .lineTotal(purchase.getLineTotal())
+                .build();
     }
 
     @Override

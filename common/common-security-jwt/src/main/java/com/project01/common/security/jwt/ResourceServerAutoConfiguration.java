@@ -62,7 +62,7 @@ public class ResourceServerAutoConfiguration {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request.requestMatchers(whiteList).permitAll()
                         .anyRequest().authenticated())
-                .formLogin(form -> form.disable())
+                .formLogin(AbstractHttpConfigurer::disable)
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwtConfigurer -> jwtConfigurer
                                 .decoder(jwtDecoder)

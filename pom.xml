@@ -23,6 +23,14 @@
         <module>common/common-feign</module>
         <module>common/common-kafka</module>
 
+        <!-- Hợp đồng giữa các service: event Kafka, DTO, interface Feign. Mỗi service sở hữu 1 module -->
+        <module>contracts/identity-contract</module>
+        <module>contracts/profile-contract</module>
+        <module>contracts/product-contract</module>
+        <module>contracts/cart-contract</module>
+        <module>contracts/payment-contract</module>
+        <module>contracts/order-contract</module>
+
         <module>config-server</module>
         <module>discovery-server</module>
         <module>api-gateway</module>
@@ -103,6 +111,37 @@
                 <version>${project01-common.version}</version>
             </dependency>
 
+            <!-- Contract module của từng service -->
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>identity-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>profile-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>product-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>cart-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>payment-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>order-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -125,6 +164,9 @@
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.13.0</version>
                     <configuration>
+                        <!-- Giữ tên tham số trong bytecode để Spring đọc được tên của @PathVariable/@RequestParam
+                             không ghi name (spring-boot-starter-parent tự bật cờ này, project dùng parent riêng nên phải tự khai) -->
+                        <parameters>true</parameters>
                         <annotationProcessorPaths>
                             <path>
                                 <groupId>org.projectlombok</groupId>

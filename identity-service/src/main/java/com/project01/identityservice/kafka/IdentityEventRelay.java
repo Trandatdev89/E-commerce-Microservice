@@ -1,7 +1,7 @@
 package com.project01.identityservice.kafka;
 
-import com.project01.event.dto.AccountVerifiedEvent;
-import com.project01.event.dto.NewDeviceLoginEvent;
+import com.project01.contract.identity.event.AccountVerifiedEvent;
+import com.project01.contract.identity.event.NewDeviceLoginEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

@@ -18,13 +18,19 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
         </processorPath>
         <module name="cart-service" />
+        <module name="order-contract" />
         <module name="common-feign" />
+        <module name="profile-contract" />
+        <module name="payment-contract" />
+        <module name="cart-contract" />
         <module name="product-service" />
         <module name="chat-service" />
         <module name="profile-service" />
         <module name="notification-service" />
         <module name="payment-service" />
         <module name="common-kafka" />
+        <module name="product-contract" />
+        <module name="identity-contract" />
         <module name="api-gateway" />
         <module name="common-security-jwt" />
         <module name="common-web" />
@@ -40,17 +46,28 @@
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="api-gateway" options="" />
-      <module name="cart-service" options="" />
-      <module name="chat-service" options="" />
+      <module name="api-gateway" options="-parameters" />
+      <module name="cart-contract" options="-parameters" />
+      <module name="cart-service" options="-parameters" />
+      <module name="chat-service" options="-parameters" />
+      <module name="common-core" options="-parameters" />
+      <module name="common-feign" options="-parameters" />
+      <module name="common-kafka" options="-parameters" />
+      <module name="common-security-jwt" options="-parameters" />
+      <module name="common-web" options="-parameters" />
       <module name="config-server" options="-parameters" />
       <module name="discovery-server" options="-parameters" />
-      <module name="identity-service" options="" />
-      <module name="notification-service" options="" />
-      <module name="order-service" options="" />
-      <module name="payment-service" options="" />
-      <module name="product-service" options="" />
-      <module name="profile-service" options="" />
+      <module name="identity-contract" options="-parameters" />
+      <module name="identity-service" options="-parameters" />
+      <module name="notification-service" options="-parameters" />
+      <module name="order-contract" options="-parameters" />
+      <module name="order-service" options="-parameters" />
+      <module name="payment-contract" options="-parameters" />
+      <module name="payment-service" options="-parameters" />
+      <module name="product-contract" options="-parameters" />
+      <module name="product-service" options="-parameters" />
+      <module name="profile-contract" options="-parameters" />
+      <module name="profile-service" options="-parameters" />
       <module name="search-service" options="-parameters" />
     </option>
   </component>

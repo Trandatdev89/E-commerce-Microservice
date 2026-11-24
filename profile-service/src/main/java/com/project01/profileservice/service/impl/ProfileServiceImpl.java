@@ -1,8 +1,9 @@
 package com.project01.profileservice.service.impl;
 
 import com.project01.common.core.exception.BusinessException;
-import com.project01.profileservice.dto.response.ProfileDTO;
-import com.project01.profileservice.dto.response.RegisterDTO;
+import com.project01.contract.profile.dto.ProfileResponse;
+import com.project01.profileservice.dto.request.CreateProfileRequest;
+import com.project01.profileservice.dto.request.UpdateProfileRequest;
 import com.project01.profileservice.entity.ProfileEntity;
 import com.project01.profileservice.exception.ErrorCode;
 import com.project01.profileservice.repository.ProfileRepository;
@@ -22,36 +23,41 @@ public class ProfileServiceImpl implements ProfileService {
     private final ModelMapper modelMapper;
 
     @Override
-    public void createProfile(RegisterDTO registerDTO) {
+    public void createProfile(CreateProfileRequest request) {
         // Idempotent: identity-service có thể gọi lại khi lần trước lỗi giữa chừng, không tạo hồ sơ trùng
-        if (profileRepository.findByUserid(registerDTO.getUserid()).isPresent()) {
+        if (profileRepository.findByUserid(request.getUserid()).isPresent()) {
             return;
         }
-        ProfileEntity profileEntity = modelMapper.map(registerDTO, ProfileEntity.class);
+        ProfileEntity profileEntity = modelMapper.map(request, ProfileEntity.class);
         profileRepository.save(profileEntity);
     }
 
     @Override
-    public List<ProfileDTO> getAllProfiles() {
+    public List<ProfileResponse> getAllProfiles() {
         List<ProfileEntity> profileEntities = profileRepository.findAll();
-        List<ProfileDTO> profileDTOS = new ArrayList<>();
+        List<ProfileResponse> profiles = new ArrayList<>();
         for (ProfileEntity profileEntity : profileEntities) {
-            profileDTOS.add(modelMapper.map(profileEntity, ProfileDTO.class));
+            profiles.add(modelMapper.map(profileEntity, ProfileResponse.class));
         }
-        return profileDTOS;
+        return profiles;
     }
 
     @Override
-    public ProfileDTO getProfileByUserId(String id) {
-        ProfileDTO profileDTO = modelMapper.map(profileRepository.findByUserid(id).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOTFOUND)), ProfileDTO.class);
-        return profileDTO;
+    public ProfileResponse getProfileByUserId(String id) {
+        ProfileResponse profile = modelMapper.map(profileRepository.findByUserid(id).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOTFOUND)), ProfileResponse.class);
+        return profile;
     }
 
     @Override
-    public ProfileDTO updateProfile(String userId, ProfileDTO profileDTO) {
-        var profileEntity = profileRepository.findByUserid(userId).orElseThrow(() -> new BusinessException(ErrorCode.USER_NOTFOUND));
-        ProfileEntity updateProfile = modelMapper.map(profileDTO, ProfileEntity.class);
-        profileRepository.save(updateProfile);
-        return modelMapper.map(updateProfile, ProfileDTO.class);
+    public ProfileResponse updateProfile(String userId, UpdateProfileRequest request) {
+        ProfileEntity profile = profileRepository.findByUserid(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOTFOUND));
+        // Sửa trên document đang có (giữ nguyên id, userid); trước đây map sang entity mới nên bị mất id -> tạo bản ghi trùng
+        if (request.getFirstName() != null) profile.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) profile.setLastName(request.getLastName());
+        if (request.getEmail() != null) profile.setEmail(request.getEmail());
+        if (request.getPhone() != null) profile.setPhone(request.getPhone());
+        if (request.getAddress() != null) profile.setAddress(request.getAddress());
+        return modelMapper.map(profileRepository.save(profile), ProfileResponse.class);
     }
 }

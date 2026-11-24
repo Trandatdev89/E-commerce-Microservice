@@ -1,14 +1,14 @@
 package com.project01.identityservice.controller;
 
 import com.project01.common.core.dto.response.ResponseData;
-import com.project01.identityservice.dto.request.AuthenticationRequest;
+import com.project01.identityservice.dto.request.LoginRequest;
 import com.project01.identityservice.dto.request.IntrospectTokenRequest;
 import com.project01.identityservice.dto.request.LogoutRequest;
 import com.project01.identityservice.dto.request.RefreshTokenRequest;
 import com.project01.identityservice.dto.request.ResendOtpRequest;
-import com.project01.identityservice.dto.response.AuthenticationResponse;
+import com.project01.identityservice.dto.response.TokenResponse;
 import com.project01.identityservice.dto.response.IntrospectTokenResponse;
-import com.project01.identityservice.dto.response.RegisterDTO;
+import com.project01.identityservice.dto.request.RegisterRequest;
 import com.project01.identityservice.dto.response.RegisterResponse;
 import com.project01.identityservice.services.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,8 +29,8 @@ public class AuthController {
     @PostMapping(value = "/register")
     @Operation(summary = "API đăng ký tài khoản cho người dùng",
             description = "Tạo tài khoản CLIENT ở trạng thái chờ xác thực và gửi mã OTP (kèm link xác thực) về email")
-    public ResponseData<RegisterResponse> createAccount(@Valid @RequestBody RegisterDTO registerDTO) {
-        return new ResponseData<RegisterResponse>().success(authService.createAccount(registerDTO));
+    public ResponseData<RegisterResponse> createAccount(@Valid @RequestBody RegisterRequest registerRequest) {
+        return new ResponseData<RegisterResponse>().success(authService.createAccount(registerRequest));
     }
 
     @GetMapping(value = "/verify")
@@ -54,18 +54,18 @@ public class AuthController {
     @Operation(summary = "API đăng nhập",
             description = "Đăng nhập bằng username hoặc email. Trả về access token " +
                     "và refresh token")
-    public ResponseData<AuthenticationResponse> login(@Valid @RequestBody AuthenticationRequest request,
+    public ResponseData<TokenResponse> login(@Valid @RequestBody LoginRequest request,
                                                       HttpServletRequest httpRequest) {
-        return new ResponseData<AuthenticationResponse>()
+        return new ResponseData<TokenResponse>()
                 .success(authService.login(request, clientInfo(httpRequest)));
     }
 
     @PostMapping(value = "/refresh-token")
     @Operation(summary = "API làm mới token",
             description = "Đổi refresh token lấy cặp token mới. Refresh token cũ bị thu hồi ngay (rotation)")
-    public ResponseData<AuthenticationResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest request,
+    public ResponseData<TokenResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest request,
                                                              HttpServletRequest httpRequest) {
-        return new ResponseData<AuthenticationResponse>().success(authService.refreshToken(request, clientInfo(httpRequest)));
+        return new ResponseData<TokenResponse>().success(authService.refreshToken(request, clientInfo(httpRequest)));
     }
 
     @PostMapping(value = "/logout")

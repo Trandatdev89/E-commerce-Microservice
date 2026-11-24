@@ -1,0 +1,59 @@
+<app-auth-shell heading="Xác thực email" text="Nhập mã OTP để kích hoạt tài khoản." icon="mark_email_read">
+<mat-card class="flat">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-card-title>Xác thực tài khoản</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (verified()) {
+      <p class="verified">
+        <mat-icon>check_circle</mat-icon>
+        Tài khoản đã được kích hoạt. Hồ sơ sẽ được tạo qua Kafka (account-verified-topic).
+      </p>
+    } @else if (!userId()) {
+      <p class="muted">Thiếu userId. Hãy mở link trong email hoặc đăng ký lại.</p>
+    } @else {
+      <p class="muted">
+        Nhập mã OTP 6 số đã gửi tới email{{ email() ? ' ' + email() : '' }}. Mã có hiệu lực 10 phút, sai tối đa 5 lần.
+      </p>
+      <mat-form-field class="full-width">
+        <mat-label>Mã OTP</mat-label>
+        <input
+          matInput
+          [ngModel]="otp()"
+          (ngModelChange)="otp.set($event)"
+          (keyup.enter)="verify()"
+          maxlength="6"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+        />
+        <mat-icon matPrefix>pin</mat-icon>
+      </mat-form-field>
+      @if (errorMessage(); as msg) {
+        <p class="error">{{ msg }}</p>
+      }
+      <button mat-flat-button class="full-width" (click)="verify()" [disabled]="loading() || !otp().trim()">
+        Xác thực
+      </button>
+
+      <h4>Không nhận được mã?</h4>
+      <div class="resend">
+        <mat-form-field>
+          <mat-label>Email đăng ký</mat-label>
+          <input matInput type="email" [ngModel]="resendEmail()" (ngModelChange)="resendEmail.set($event)" />
+        </mat-form-field>
+        <button mat-stroked-button (click)="resend()" [disabled]="!canResend()">
+          {{ cooldown() > 0 ? 'Gửi lại sau ' + cooldown() + 's' : 'Gửi lại mã' }}
+        </button>
+      </div>
+    }
+  </mat-card-content>
+
+  <mat-card-actions align="end">
+    <a mat-flat-button routerLink="/login" [class.hidden]="!verified()">Đăng nhập ngay</a>
+  </mat-card-actions>
+</mat-card>
+</app-auth-shell>

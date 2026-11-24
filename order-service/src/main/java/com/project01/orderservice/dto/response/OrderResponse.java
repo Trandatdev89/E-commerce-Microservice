@@ -1,7 +1,7 @@
 package com.project01.orderservice.dto.response;
 
 import com.project01.orderservice.enums.OrderStatus;
-import com.project01.orderservice.enums.PaymentMethod;
+import com.project01.contract.payment.PaymentMethod;
 import lombok.*;
 
 import java.math.BigDecimal;

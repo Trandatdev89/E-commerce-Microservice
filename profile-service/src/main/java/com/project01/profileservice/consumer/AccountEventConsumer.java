@@ -1,7 +1,8 @@
 package com.project01.profileservice.consumer;
 
-import com.project01.event.dto.AccountVerifiedEvent;
-import com.project01.profileservice.dto.response.RegisterDTO;
+import com.project01.contract.identity.IdentityTopics;
+import com.project01.contract.identity.event.AccountVerifiedEvent;
+import com.project01.profileservice.dto.request.CreateProfileRequest;
 import com.project01.profileservice.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,9 +20,9 @@ public class AccountEventConsumer {
 
     private final ProfileService profileService;
 
-    @KafkaListener(topics = "account-verified-topic", containerFactory = "kafkaListenerContainerFactory")
+    @KafkaListener(topics = IdentityTopics.ACCOUNT_VERIFIED, containerFactory = "kafkaListenerContainerFactory")
     public void onAccountVerified(AccountVerifiedEvent event) {
-        profileService.createProfile(RegisterDTO.builder()
+        profileService.createProfile(CreateProfileRequest.builder()
                 .userid(event.getUserId())
                 .username(event.getUsername())
                 .email(event.getEmail())

@@ -1,0 +1,178 @@
+<div class="container page">
+  @if (loading()) {
+    <div class="detail card skeleton-box"></div>
+  } @else if (notFound()) {
+    <div class="empty-state card">
+      <mat-icon>inventory_2</mat-icon>
+      <h2>Không tìm thấy sản phẩm</h2>
+      <p>Sản phẩm có thể đã ngừng bán hoặc đường dẫn không đúng.</p>
+      <a class="btn-pill" routerLink="/products">Xem sản phẩm khác</a>
+    </div>
+  } @else if (loadError()) {
+    <div class="empty-state card">
+      <mat-icon>cloud_off</mat-icon>
+      <h2>Không tải được sản phẩm</h2>
+      <p>Kiểm tra api-gateway (8222) và product-service đã chạy chưa.</p>
+    </div>
+  } @else if (product(); as p) {
+    <nav class="breadcrumb">
+      <a routerLink="/">Trang chủ</a>
+      @for (c of p.categoryPath; track c.id) {
+        <span class="sep">/</span>
+        <a routerLink="/products" [queryParams]="{ categoryId: c.id }">{{ c.name }}</a>
+      }
+      <span class="sep">/</span>
+      <span>{{ p.name }}</span>
+    </nav>
+
+    <section class="detail card">
+      <!-- ---------------------------------------------------------------- ảnh -->
+      <div class="gallery">
+        <div class="main-image">
+          @if (discount() > 0) {
+            <span class="badge badge-yellow corner">-{{ discount() }}%</span>
+          }
+          <img [src]="mainImage()" [alt]="p.name" (error)="onImgError($event)" />
+        </div>
+        @if (gallery().length > 1) {
+          <div class="thumbs">
+            @for (url of gallery(); track url) {
+              <button [class.on]="url === mainImage()" (click)="activeImage.set(url)">
+                <img [src]="url" [alt]="p.name" (error)="onImgError($event)" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ---------------------------------------------------------------- thông tin -->
+      <div class="info">
+        <div class="rating">
+          <span class="stars">★★★★★</span>
+          <span class="muted">(Chưa có đánh giá)</span>
+          @if (p.brandName) {
+            <span class="badge badge-blue">{{ p.brandName }}</span>
+          }
+        </div>
+        <h1>{{ p.name }}</h1>
+
+        <div class="price-box">
+          @if (selectedSku(); as sku) {
+            <span class="price-now">{{ sku.price | vnd }}</span>
+            @if (sku.compareAtPrice && sku.compareAtPrice > sku.price) {
+              <span class="price-old">{{ sku.compareAtPrice | vnd }}</span>
+              <span class="badge badge-yellow">-{{ discount() }}%</span>
+            }
+          } @else {
+            <span class="price-now">{{ p.minPrice | priceRange: p.maxPrice }}</span>
+          }
+        </div>
+
+        @for (opt of p.options; track opt.attributeId) {
+          <div class="option">
+            <div class="option-label">
+              {{ opt.attributeName }}:
+              @for (v of opt.values; track v.id) {
+                @if (selected()[opt.attributeId] === v.id) {
+                  <strong>{{ v.value }}</strong>
+                }
+              }
+            </div>
+            <div class="option-values">
+              @for (v of opt.values; track v.id) {
+                <button
+                  class="value"
+                  [class.on]="selected()[opt.attributeId] === v.id"
+                  [class.off]="!isAvailable(opt.attributeId, v.id)"
+                  [disabled]="!isAvailable(opt.attributeId, v.id)"
+                  (click)="select(opt.attributeId, v.id)"
+                >
+                  {{ v.value }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (!selectedSku()) {
+          <p class="warn">
+            <mat-icon>info</mat-icon>
+            {{ activeSkus().length ? 'Tổ hợp này hiện không có hàng, vui lòng chọn phân loại khác.' : 'Sản phẩm tạm hết hàng.' }}
+          </p>
+        }
+
+        <div class="buy-row">
+          <div class="qty">
+            <button (click)="changeQty(-1)" [disabled]="quantity() <= 1"><mat-icon>remove</mat-icon></button>
+            <span>{{ quantity() }}</span>
+            <button (click)="changeQty(1)" [disabled]="quantity() >= maxQty"><mat-icon>add</mat-icon></button>
+          </div>
+          <button class="btn-dark" (click)="addToCart()" [disabled]="!selectedSku()">
+            <mat-icon>add_shopping_cart</mat-icon> Thêm vào giỏ
+          </button>
+          <button class="btn-outline" (click)="addToCart(true)" [disabled]="!selectedSku()">Mua ngay</button>
+        </div>
+
+        <ul class="perks">
+          <li><mat-icon>local_shipping</mat-icon> Miễn phí giao hàng cho đơn từ 500.000 ₫</li>
+          <li><mat-icon>autorenew</mat-icon> Đổi trả trong 7 ngày nếu sản phẩm lỗi</li>
+          <li><mat-icon>verified</mat-icon> Hàng chính hãng, bảo hành theo nhà sản xuất</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- tabs -->
+    <section class="card tabs">
+      <mat-tab-group animationDuration="150ms">
+        <mat-tab label="Mô tả sản phẩm">
+          <div class="tab-body description">{{ p.description || 'Đang cập nhật mô tả cho sản phẩm này.' }}</div>
+        </mat-tab>
+        <mat-tab label="Thông số">
+          <div class="tab-body">
+            <table class="specs">
+              @for (row of specs(); track row.label) {
+                <tr>
+                  <th>{{ row.label }}</th>
+                  <td>{{ row.value }}</td>
+                </tr>
+              }
+            </table>
+          </div>
+        </mat-tab>
+        <mat-tab [label]="'Phân loại (' + p.skus.length + ')'">
+          <div class="tab-body">
+            <table class="specs">
+              <tr>
+                <th>Phân loại</th>
+                <th>Giá</th>
+                <th>Trạng thái</th>
+              </tr>
+              @for (s of p.skus; track s.id) {
+                <tr>
+                  <td>{{ s.name }}</td>
+                  <td>{{ s.price | vnd }}</td>
+                  <td>
+                    <span class="badge" [class]="s.status === 'ACTIVE' ? 'badge badge-green' : 'badge badge-gray'">
+                      {{ s.status === 'ACTIVE' ? 'Đang bán' : 'Ngừng bán' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </table>
+          </div>
+        </mat-tab>
+        <mat-tab label="Đánh giá">
+          <div class="tab-body muted">Chức năng đánh giá sẽ có khi làm review-service.</div>
+        </mat-tab>
+      </mat-tab-group>
+    </section>
+
+    @if (related().length) {
+      <div class="section-head">
+        <h2>Sản phẩm <em>tương tự</em></h2>
+        <a class="btn-pill" routerLink="/products" [queryParams]="{ categoryId: p.categoryId }">Xem tất cả</a>
+      </div>
+      <app-product-grid [products]="related()" />
+    }
+  }
+</div>

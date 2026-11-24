@@ -8,6 +8,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import com.project01.contract.payment.PaymentMethod;
 
 /** Thanh toán của đơn hàng. Đơn tham chiếu bằng order_code, không có khóa ngoại sang order-service. */
 @Getter

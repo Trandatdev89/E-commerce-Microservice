@@ -1,0 +1,134 @@
+<div class="container page">
+  <!-- ---------------------------------------------------------------- banner -->
+  <section class="hero">
+    @for (slide of slides; track slide.title; let i = $index) {
+      <div class="slide" [class]="'slide theme-' + slide.theme" [class.active]="i === slideIndex()">
+        <div class="slide-text">
+          <span class="eyebrow">{{ slide.eyebrow }}</span>
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.subtitle }}</p>
+          <a class="btn-pill hero-btn" [routerLink]="slide.link" [queryParams]="slide.query">
+            Mua ngay <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+        <div class="slide-art">
+          <span class="circle"></span>
+          <mat-icon class="art-icon">{{ slide.icon }}</mat-icon>
+        </div>
+      </div>
+    }
+    <button class="nav prev" (click)="prev()" aria-label="Trước"><mat-icon>chevron_left</mat-icon></button>
+    <button class="nav next" (click)="next()" aria-label="Sau"><mat-icon>chevron_right</mat-icon></button>
+    <div class="dots">
+      @for (slide of slides; track slide.title; let i = $index) {
+        <button [class.on]="i === slideIndex()" (click)="slideIndex.set(i)" [attr.aria-label]="'Slide ' + (i + 1)"></button>
+      }
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- cam kết -->
+  <section class="features card">
+    @for (f of features; track f.title) {
+      <div class="feature">
+        <mat-icon>{{ f.icon }}</mat-icon>
+        <div>
+          <strong>{{ f.title }}</strong>
+          <span class="muted">{{ f.text }}</span>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- ---------------------------------------------------------------- thương hiệu -->
+  @if (catalog.brands().length) {
+    <div class="section-head">
+      <h2>Mua theo <em>thương hiệu</em></h2>
+      <a class="btn-pill" routerLink="/products">Xem tất cả <mat-icon>chevron_right</mat-icon></a>
+    </div>
+    <section class="brands">
+      @for (b of catalog.brands(); track b.id) {
+        <a class="brand card" routerLink="/products" [queryParams]="{ brandId: b.id }">
+          @if (b.logoUrl) {
+            <img [src]="b.logoUrl" [alt]="b.name" />
+          } @else {
+            <span>{{ b.name }}</span>
+          }
+        </a>
+      }
+    </section>
+  }
+
+  <!-- ---------------------------------------------------------------- deal trong ngày -->
+  <div class="section-head">
+    <h2>Deal <em>hôm nay</em></h2>
+    <div class="deal-right">
+      <span class="muted">Kết thúc sau</span>
+      <span class="timer">
+        @for (part of countdown(); track $index) {
+          <b>{{ part }}</b>
+        }
+      </span>
+      <a class="btn-pill" routerLink="/products" [queryParams]="{ sort: 'NEWEST' }">Xem tất cả <mat-icon>chevron_right</mat-icon></a>
+    </div>
+  </div>
+  @if (loadError()) {
+    <div class="empty-state card">
+      <mat-icon>cloud_off</mat-icon>
+      <p>Không tải được sản phẩm. Kiểm tra api-gateway (8222) và product-service đã chạy chưa.</p>
+    </div>
+  } @else if (!loading() && newest().length === 0) {
+    <div class="empty-state card">
+      <mat-icon>inventory_2</mat-icon>
+      <p>Chưa có sản phẩm nào đang bán.</p>
+      <p>Vào <a routerLink="/admin/products">trang quản trị</a> tạo sản phẩm + SKU rồi chuyển sang ACTIVE,<br />
+        hoặc chạy <code>database/mysql/04_seed_demo_products.sql</code> để có dữ liệu mẫu.</p>
+    </div>
+  } @else {
+    <app-product-grid [products]="newest()" [loading]="loading()" label="HOT" />
+  }
+
+  <!-- ---------------------------------------------------------------- danh mục -->
+  @if (catalog.flatCategories().length) {
+    <div class="section-head">
+      <h2>Mua theo <em>danh mục</em></h2>
+      <a class="btn-pill" routerLink="/products">Xem tất cả <mat-icon>chevron_right</mat-icon></a>
+    </div>
+    <section class="categories">
+      @for (f of catalog.flatCategories(); track f.category.id) {
+        <a class="category" routerLink="/products" [queryParams]="{ categoryId: f.category.id }">
+          <span class="cat-circle">
+            @if (f.category.imageUrl) {
+              <img [src]="f.category.imageUrl" [alt]="f.category.name" />
+            } @else {
+              <mat-icon>{{ categoryIcon(f.category.slug) }}</mat-icon>
+            }
+          </span>
+          <span class="cat-name">{{ f.category.name }}</span>
+        </a>
+      }
+    </section>
+  }
+
+  <!-- ---------------------------------------------------------------- banner khuyến mãi -->
+  <section class="promos">
+    @for (p of promos; track p.title) {
+      <a class="promo" [class]="'promo theme-' + p.theme" routerLink="/products">
+        <div>
+          <span class="badge badge-yellow">KHUYẾN MÃI</span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.text }}</p>
+        </div>
+        <mat-icon>{{ p.icon }}</mat-icon>
+      </a>
+    }
+  </section>
+
+  <!-- ---------------------------------------------------------------- giá tốt -->
+  @if (cheapest().length) {
+    <div class="section-head">
+      <h2>Giá <em>tốt nhất</em></h2>
+      <a class="btn-pill" routerLink="/products" [queryParams]="{ sort: 'PRICE_ASC' }">Xem tất cả <mat-icon>chevron_right</mat-icon></a>
+    </div>
+    <app-product-grid [products]="cheapest()" />
+  }
+</div>

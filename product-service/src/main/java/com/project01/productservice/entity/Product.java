@@ -6,6 +6,8 @@ import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
+
 /**
  * Sản phẩm gốc (SPU). Giá và biến thể nằm ở Sku, ảnh nằm ở ProductImage.
  * Danh mục / thương hiệu lưu bằng id, không dùng @ManyToOne.
@@ -44,4 +46,11 @@ public class Product extends AuditEntity {
     @Column(name = "status", nullable = false, length = 20)
     @Builder.Default
     private ProductStatus status = ProductStatus.DRAFT;
+
+    /** Giá thấp nhất / cao nhất trong các SKU ACTIVE, lưu sẵn để lọc và sắp xếp theo giá (tự tính lại khi SKU đổi) */
+    @Column(name = "min_price", precision = 15, scale = 2)
+    private BigDecimal minPrice;
+
+    @Column(name = "max_price", precision = 15, scale = 2)
+    private BigDecimal maxPrice;
 }

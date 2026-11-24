@@ -1,13 +1,13 @@
 package com.project01.identityservice.services;
 
-import com.project01.identityservice.dto.response.AccountDTO;
+import com.project01.contract.identity.dto.AccountResponse;
 
 import java.util.List;
 
 public interface AccountService {
-    List<AccountDTO> getAllAccount();
+    List<AccountResponse> getAllAccount();
 
-    AccountDTO getAccountById(String id);
+    AccountResponse getAccountById(String id);
 
-    List<AccountDTO> searchAccountByUsername(String username);
+    List<AccountResponse> searchAccountByUsername(String username);
 }

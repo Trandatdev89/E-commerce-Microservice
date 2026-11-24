@@ -1,0 +1,95 @@
+<div class="container page">
+  <nav class="breadcrumb">
+    <a routerLink="/">Trang chủ</a>
+    <span class="sep">/</span>
+    <span>Giỏ hàng</span>
+  </nav>
+
+  <div class="title-row">
+    <a class="back" routerLink="/products"><mat-icon>arrow_back</mat-icon> Tiếp tục mua sắm</a>
+  </div>
+  <h1 class="page-title">Giỏ hàng của tôi</h1>
+  <p class="muted subtitle">{{ cart.count() }} sản phẩm trong giỏ</p>
+
+  @if (cart.items().length === 0) {
+    <div class="empty-state card">
+      <mat-icon>remove_shopping_cart</mat-icon>
+      <h3>Giỏ hàng đang trống</h3>
+      <p>Hãy chọn vài món bạn thích nhé!</p>
+      <a class="btn-pill" routerLink="/products">Mua sắm ngay</a>
+    </div>
+  } @else {
+    <div class="layout">
+      <!-- ---------------------------------------------------------------- danh sách -->
+      <section class="items card">
+        <div class="row head">
+          <span>Sản phẩm</span>
+          <span>Đơn giá</span>
+          <span>Số lượng</span>
+          <span>Thành tiền</span>
+          <span></span>
+        </div>
+        @for (item of cart.items(); track item.skuId) {
+          <div class="row">
+            <a class="product" [routerLink]="['/p', item.slug]">
+              <img [src]="item.imageUrl || placeholder" [alt]="item.productName" (error)="onImgError($event)" />
+              <span>
+                <strong>{{ item.productName }}</strong>
+                <small class="muted">Phân loại: {{ item.skuName }}</small>
+              </span>
+            </a>
+            <span class="unit">
+              {{ item.price | vnd }}
+              @if (item.compareAtPrice && item.compareAtPrice > item.price) {
+                <small class="price-old">{{ item.compareAtPrice | vnd }}</small>
+              }
+            </span>
+            <span class="qty">
+              <button (click)="cart.setQuantity(item.skuId, item.quantity - 1)" [disabled]="item.quantity <= 1">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <input type="number" min="1" [max]="maxQty" [value]="item.quantity" (change)="onQtyInput(item.skuId, $event)" />
+              <button (click)="cart.setQuantity(item.skuId, item.quantity + 1)" [disabled]="item.quantity >= maxQty">
+                <mat-icon>add</mat-icon>
+              </button>
+            </span>
+            <span class="line-total">{{ item.price * item.quantity | vnd }}</span>
+            <button class="remove" (click)="remove(item.skuId, item.productName)" aria-label="Xóa">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        }
+        <div class="items-foot">
+          <button class="link" (click)="cart.clear()"><mat-icon>delete_sweep</mat-icon> Xóa tất cả</button>
+          <button class="link" (click)="syncPrices()" [disabled]="syncing()"><mat-icon>sync</mat-icon> Cập nhật giá</button>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------------- tóm tắt -->
+      <aside class="summary card">
+        <h3>Tóm tắt đơn hàng</h3>
+        <div class="line"><span>Tạm tính</span><span>{{ cart.subtotal() | vnd }}</span></div>
+        @if (cart.savings() > 0) {
+          <div class="line save"><span>Tiết kiệm</span><span>-{{ cart.savings() | vnd }}</span></div>
+        }
+        <div class="line">
+          <span>Phí vận chuyển</span>
+          <span>{{ shipping() === 0 ? 'Miễn phí' : (shipping() | vnd) }}</span>
+        </div>
+        @if (shipping() > 0) {
+          <p class="hint">Mua thêm {{ freeShip - cart.subtotal() | vnd }} để được miễn phí vận chuyển</p>
+        }
+        <div class="line total"><span>Tổng cộng</span><span>{{ cart.subtotal() + shipping() | vnd }}</span></div>
+        <button class="btn-primary checkout" (click)="checkout()">Tiến hành đặt hàng <mat-icon>arrow_forward</mat-icon></button>
+        <p class="muted note"><mat-icon>lock</mat-icon> Giá được kiểm tra lại với hệ thống khi đặt hàng</p>
+      </aside>
+    </div>
+  }
+
+  @if (suggestions().length) {
+    <div class="section-head">
+      <h2>Có thể bạn <em>cũng thích</em></h2>
+    </div>
+    <app-product-grid [products]="suggestions()" [columns]="4" />
+  }
+</div>

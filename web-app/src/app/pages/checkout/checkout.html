@@ -1,0 +1,167 @@
+<div class="container page">
+  <nav class="breadcrumb">
+    <a routerLink="/">Trang chủ</a>
+    <span class="sep">/</span>
+    <a routerLink="/cart">Giỏ hàng</a>
+    <span class="sep">/</span>
+    <span>Đặt hàng</span>
+  </nav>
+  <a class="back" routerLink="/cart"><mat-icon>arrow_back</mat-icon> Quay lại giỏ hàng</a>
+  <h1 class="page-title">Đặt hàng</h1>
+
+  @if (placed()) {
+    <div class="done card">
+      <span class="done-icon"><mat-icon>check</mat-icon></span>
+      <h2>Đã xác nhận đơn hàng!</h2>
+      <p class="muted">
+        Giá đã được chốt với product-service. Bước tạo đơn thật (order-service + Saga giữ kho, thanh toán) sẽ làm ở bước 6,
+        nên giỏ hàng vẫn được giữ nguyên.
+      </p>
+      <div class="done-actions">
+        <a class="btn-outline" routerLink="/products">Tiếp tục mua sắm</a>
+        <a class="btn-primary" routerLink="/account">Tài khoản của tôi</a>
+      </div>
+    </div>
+  } @else {
+    <div class="layout">
+      <mat-stepper linear #stepper class="card stepper" (selectionChange)="$event.selectedIndex === 2 && confirmPrices()">
+        <!-- ---------------------------------------------------------------- bước 1 -->
+        <mat-step [stepControl]="customerForm" label="Thông tin khách hàng">
+          <form [formGroup]="customerForm" class="form">
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Họ và tên</mat-label>
+                <input matInput formControlName="fullName" autocomplete="name" />
+                <mat-error>Bắt buộc nhập</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Số điện thoại</mat-label>
+                <input matInput formControlName="phone" autocomplete="tel" />
+                <mat-error>Số điện thoại không hợp lệ</mat-error>
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" autocomplete="email" />
+              <mat-error>Email không hợp lệ</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Địa chỉ nhận hàng</mat-label>
+              <input matInput formControlName="address" placeholder="Số nhà, đường, phường/xã, tỉnh/thành" autocomplete="street-address" />
+              <mat-error>Bắt buộc nhập</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Ghi chú cho người giao hàng</mat-label>
+              <textarea matInput formControlName="note" rows="2"></textarea>
+            </mat-form-field>
+            <div class="step-actions">
+              <button class="btn-primary" matStepperNext type="button">Tiếp tục <mat-icon>arrow_forward</mat-icon></button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- ---------------------------------------------------------------- bước 2 -->
+        <mat-step [stepControl]="paymentForm" label="Vận chuyển & thanh toán">
+          <form [formGroup]="paymentForm" class="form">
+            <h3>Phương thức vận chuyển</h3>
+            <div class="option-card on">
+              <mat-icon>local_shipping</mat-icon>
+              <div>
+                <strong>Giao hàng tiêu chuẩn (2 - 4 ngày)</strong>
+                <span class="muted">{{ shipping() === 0 ? 'Miễn phí' : 'Phí sẽ tính ở bước xác nhận' }}</span>
+              </div>
+            </div>
+
+            <h3>Phương thức thanh toán</h3>
+            <mat-radio-group formControlName="method" class="methods">
+              @for (m of paymentMethods; track m.code) {
+                <label class="option-card" [class.on]="paymentForm.value.method === m.code">
+                  <mat-radio-button [value]="m.code" />
+                  <mat-icon>{{ m.icon }}</mat-icon>
+                  <strong>{{ m.name }}</strong>
+                </label>
+              }
+            </mat-radio-group>
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">Quay lại</button>
+              <button class="btn-primary" matStepperNext type="button">Xác nhận đơn <mat-icon>arrow_forward</mat-icon></button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- ---------------------------------------------------------------- bước 3 -->
+        <mat-step label="Xác nhận">
+          @if (confirming()) {
+            <p class="muted">Đang chốt giá với hệ thống...</p>
+          } @else if (confirmError(); as err) {
+            <div class="alert">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ err }}</span>
+            </div>
+            <button mat-stroked-button (click)="confirmPrices()">Thử lại</button>
+          } @else {
+            @if (priceChanged()) {
+              <div class="alert warn">
+                <mat-icon>info</mat-icon>
+                <span>Giá một số sản phẩm đã thay đổi so với lúc thêm vào giỏ. Đơn hàng dùng giá mới bên dưới.</span>
+              </div>
+            }
+            <div class="confirm-grid">
+              <div>
+                <h3>Giao tới</h3>
+                <p>
+                  <strong>{{ customerForm.value.fullName }}</strong> · {{ customerForm.value.phone }}<br />
+                  {{ customerForm.value.address }}<br />
+                  <span class="muted">{{ customerForm.value.email }}</span>
+                </p>
+              </div>
+              <div>
+                <h3>Thanh toán</h3>
+                <p>{{ methodName(paymentForm.value.method ?? 'COD') }}</p>
+              </div>
+            </div>
+            <h3>Sản phẩm</h3>
+            @for (l of lines(); track l.skuId) {
+              <div class="confirm-line">
+                <img [src]="l.imageUrl || placeholder" [alt]="l.productName" />
+                <span class="grow">
+                  <strong>{{ l.productName }}</strong>
+                  <small class="muted">{{ l.skuName }} · x{{ l.quantity }}</small>
+                </span>
+                <span>{{ l.lineTotal | vnd }}</span>
+              </div>
+            }
+          }
+          <div class="step-actions">
+            <button mat-button matStepperPrevious type="button">Quay lại</button>
+            <button class="btn-dark" (click)="placeOrder()" [disabled]="confirming() || !lines().length">
+              <mat-icon>check_circle</mat-icon> Đặt hàng
+            </button>
+          </div>
+        </mat-step>
+      </mat-stepper>
+
+      <!-- ---------------------------------------------------------------- tóm tắt -->
+      <aside class="summary card">
+        <h3>Đơn hàng ({{ cart.count() }})</h3>
+        @for (item of cart.items(); track item.skuId) {
+          <div class="mini">
+            <img [src]="item.imageUrl || placeholder" [alt]="item.productName" />
+            <span class="grow">
+              <strong>{{ item.productName }}</strong>
+              <small class="muted">{{ item.skuName }} · x{{ item.quantity }}</small>
+            </span>
+            <span>{{ item.price * item.quantity | vnd }}</span>
+          </div>
+        }
+        <div class="line"><span>Tạm tính</span><span>{{ (lines().length ? confirmedSubtotal() : cart.subtotal()) | vnd }}</span></div>
+        @if (lines().length) {
+          <div class="line"><span>Vận chuyển</span><span>{{ shipping() === 0 ? 'Miễn phí' : (shipping() | vnd) }}</span></div>
+          <div class="line total"><span>Tổng thanh toán</span><span>{{ confirmedSubtotal() + shipping() | vnd }}</span></div>
+        } @else {
+          <p class="muted small">Phí vận chuyển và tổng tiền được tính ở bước xác nhận.</p>
+        }
+      </aside>
+    </div>
+  }
+</div>

@@ -1,0 +1,298 @@
+// Theme Angular Material (Material 3) + design tokens lấy theo Figma "E-commerce Open Source UI Design"
+@use '@angular/material' as mat;
+
+:root {
+  // ---- màu thương hiệu (ước lượng từ Figma)
+  --brand-blue: #1a73e8;
+  --brand-blue-dark: #0b4fb3;
+  --brand-blue-soft: #e8f1fd;
+  --brand-yellow: #ffc223;
+  --brand-yellow-soft: #fff6dc;
+  --brand-orange: #ff8a00;
+  --brand-dark: #111111;
+  --brand-dark-2: #1c1c1c;
+  --brand-red: #e53935;
+  --brand-green: #18a058;
+
+  --page-bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --text-muted: #6b7280;
+  --border: #e6e8eb;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --shadow: 0 8px 24px rgb(16 24 40 / 10%);
+
+  --container: 1240px;
+}
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$blue-palette,
+        tertiary: mat.$yellow-palette,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  margin: 0;
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+// ---------------------------------------------------------------- tiện ích bố cục
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.page {
+  padding: 24px 0 56px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+
+  > * {
+    flex: 1;
+  }
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+// Tiêu đề section kiểu Figma: "SHOP FROM TOP CATEGORIES" (chữ in hoa, phần nhấn màu vàng) + gạch chân xanh
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 40px 0 16px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    margin: 0;
+    padding-bottom: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    border-bottom: 3px solid var(--brand-blue);
+    margin-bottom: -1px;
+
+    em {
+      font-style: normal;
+      color: var(--brand-yellow);
+    }
+  }
+}
+
+// Nút pill vàng "VIEW ALL"
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-yellow);
+  color: var(--brand-dark);
+  font: 600 12px/1.2 Inter, sans-serif;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// Nút đen bo tròn "ADD TO CART"
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-dark);
+  color: #fff;
+  font: 600 14px/1 Inter, sans-serif;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.btn-outline {
+  @extend .btn-dark;
+  background: transparent;
+  color: var(--brand-blue);
+  box-shadow: inset 0 0 0 1.5px var(--brand-blue);
+}
+
+.btn-primary {
+  @extend .btn-dark;
+  background: var(--brand-blue);
+  border-radius: var(--radius-sm);
+  text-transform: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-yellow {
+  background: var(--brand-yellow);
+  color: var(--brand-dark);
+}
+
+.badge-green {
+  background: #e7f6ee;
+  color: var(--brand-green);
+}
+
+.badge-gray {
+  background: #eef0f3;
+  color: var(--text-muted);
+}
+
+.badge-red {
+  background: #fdecec;
+  color: var(--brand-red);
+}
+
+.badge-blue {
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
+}
+
+.price {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.price-old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-size: 0.9em;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      color: var(--brand-blue);
+    }
+  }
+
+  .sep {
+    opacity: 0.6;
+  }
+}
+
+.empty-state {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-muted);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+  }
+}
+
+// Các trang đăng nhập / đăng ký / xác thực
+.auth-card {
+  max-width: 440px;
+  margin: 32px auto;
+}
+
+// ---------------------------------------------------------------- snackbar
+
+.snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+}
+
+.snack-success {
+  --mat-snack-bar-container-color: #1d1d1f;
+  --mat-snack-bar-supporting-text-color: #fff;
+}
+
+// mat-card nằm trong AuthShell: bỏ viền / nền để hòa vào khung
+mat-card.flat {
+  --mat-card-outlined-outline-color: transparent;
+  --mat-card-elevated-container-elevation: none;
+  background: transparent;
+  box-shadow: none;
+
+  mat-card-title {
+    font-size: 24px;
+    font-weight: 800;
+  }
+}

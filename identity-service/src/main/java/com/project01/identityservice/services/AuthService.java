@@ -1,23 +1,23 @@
 package com.project01.identityservice.services;
 
-import com.project01.identityservice.dto.request.AuthenticationRequest;
+import com.project01.identityservice.dto.request.LoginRequest;
 import com.project01.identityservice.dto.request.LogoutRequest;
 import com.project01.identityservice.dto.request.RefreshTokenRequest;
-import com.project01.identityservice.dto.response.AuthenticationResponse;
+import com.project01.identityservice.dto.response.TokenResponse;
 import com.project01.identityservice.dto.response.IntrospectTokenResponse;
-import com.project01.identityservice.dto.response.RegisterDTO;
+import com.project01.identityservice.dto.request.RegisterRequest;
 import com.project01.identityservice.dto.response.RegisterResponse;
 
 public interface AuthService {
-    RegisterResponse createAccount(RegisterDTO registerDTO);
+    RegisterResponse createAccount(RegisterRequest registerRequest);
 
     void verifyAccount(String userId, String code);
 
     void resendOtp(String email);
 
-    AuthenticationResponse login(AuthenticationRequest request, ClientInfo clientInfo);
+    TokenResponse login(LoginRequest request, ClientInfo clientInfo);
 
-    AuthenticationResponse refreshToken(RefreshTokenRequest request, ClientInfo clientInfo);
+    TokenResponse refreshToken(RefreshTokenRequest request, ClientInfo clientInfo);
 
     void logout(LogoutRequest request);
 

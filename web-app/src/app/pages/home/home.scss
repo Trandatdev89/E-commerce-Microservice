@@ -1,0 +1,371 @@
+// ---------------------------------------------------------------- banner
+
+.hero {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 72px;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+
+  &.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &.theme-blue {
+    background: linear-gradient(110deg, var(--brand-blue-dark), var(--brand-blue));
+  }
+
+  &.theme-dark {
+    background: linear-gradient(110deg, #0d0d0d, #2b2b2b);
+  }
+
+  &.theme-orange {
+    background: linear-gradient(110deg, #e46b00, var(--brand-orange));
+  }
+}
+
+.slide-text {
+  max-width: 520px;
+
+  .eyebrow {
+    font-size: 16px;
+    opacity: 0.9;
+  }
+
+  h1 {
+    margin: 8px 0;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 18px;
+    opacity: 0.9;
+  }
+}
+
+.hero-btn {
+  padding: 10px 22px;
+  font-size: 13px;
+}
+
+.slide-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 300px;
+  height: 300px;
+
+  .circle {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: var(--brand-yellow);
+  }
+
+  .art-icon {
+    position: relative;
+    font-size: 180px;
+    width: 180px;
+    height: 180px;
+    color: var(--brand-dark);
+    filter: drop-shadow(0 12px 18px rgb(0 0 0 / 25%));
+  }
+}
+
+.theme-orange .circle {
+  background: #fff3e0;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+
+  &.prev {
+    left: 16px;
+  }
+
+  &.next {
+    right: 16px;
+  }
+}
+
+.dots {
+  position: absolute;
+  bottom: 16px;
+  left: 72px;
+  display: flex;
+  gap: 6px;
+
+  button {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 50%);
+    cursor: pointer;
+    transition: width 0.3s;
+
+    &.on {
+      width: 24px;
+      background: #fff;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- cam kết
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 16px;
+  padding: 16px 8px;
+}
+
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+
+  & + & {
+    border-left: 1px solid var(--border);
+  }
+
+  mat-icon {
+    color: var(--brand-blue);
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    font-size: 13px;
+  }
+
+  span {
+    font-size: 12px;
+  }
+}
+
+// ---------------------------------------------------------------- thương hiệu
+
+.brands {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  padding: 12px;
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: var(--brand-blue);
+  }
+
+  img {
+    max-height: 48px;
+    object-fit: contain;
+  }
+}
+
+// ---------------------------------------------------------------- deal
+
+.deal-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+
+  .btn-pill {
+    margin: 0;
+  }
+}
+
+.timer {
+  display: flex;
+  gap: 4px;
+
+  b {
+    min-width: 32px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: var(--brand-yellow-soft);
+    color: var(--brand-orange);
+    text-align: center;
+  }
+}
+
+// ---------------------------------------------------------------- danh mục
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 16px;
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+
+  &:hover .cat-circle {
+    border-color: var(--brand-blue);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.cat-circle {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: #eef0f3;
+  transition: all 0.2s;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--brand-blue-dark);
+  }
+}
+
+.cat-name {
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+}
+
+// ---------------------------------------------------------------- khuyến mãi
+
+.promos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.promo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 140px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+
+  h3 {
+    margin: 10px 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  mat-icon {
+    font-size: 72px;
+    width: 72px;
+    height: 72px;
+    opacity: 0.9;
+  }
+
+  &.theme-dark {
+    background: #161616;
+    color: #fff;
+  }
+
+  &.theme-yellow {
+    background: var(--brand-yellow-soft);
+  }
+
+  &.theme-peach {
+    background: #ffe9e0;
+  }
+}
+
+// ---------------------------------------------------------------- responsive
+
+@media (max-width: 900px) {
+  .hero {
+    height: 260px;
+  }
+
+  .slide {
+    padding: 0 28px;
+  }
+
+  .slide-text h1 {
+    font-size: 28px;
+  }
+
+  .slide-art {
+    display: none;
+  }
+
+  .dots {
+    left: 28px;
+  }
+
+  .features,
+  .promos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .feature:nth-child(3) {
+    border-left: 0;
+  }
+}

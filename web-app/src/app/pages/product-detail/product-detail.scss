@@ -1,0 +1,278 @@
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 40px;
+  padding: 24px;
+}
+
+.skeleton-box {
+  height: 520px;
+  background: linear-gradient(90deg, #eceef1 25%, #f6f7f9 50%, #eceef1 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// ---------------------------------------------------------------- ảnh
+
+.main-image {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 24px;
+  border-radius: var(--radius);
+  background: #f7f8fa;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .corner {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 13px;
+  }
+}
+
+.thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-x: auto;
+
+  button {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    padding: 6px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    cursor: pointer;
+
+    &.on {
+      border-color: var(--brand-blue);
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- thông tin
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+
+  .stars {
+    color: var(--brand-yellow);
+    letter-spacing: 1px;
+  }
+}
+
+h1 {
+  margin: 10px 0 14px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.price-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--page-bg);
+
+  .price-now {
+    color: var(--brand-blue);
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .price-old {
+    font-size: 16px;
+  }
+}
+
+.option {
+  margin-top: 20px;
+}
+
+.option-label {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+
+  strong {
+    color: var(--text);
+  }
+}
+
+.option-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.value {
+  min-width: 56px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: 500 13px Inter, sans-serif;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--brand-blue);
+  }
+
+  &.on {
+    border-color: var(--brand-blue);
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    font-weight: 700;
+  }
+
+  &.off {
+    opacity: 0.4;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+}
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: var(--brand-orange);
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.3;
+    }
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  span {
+    min-width: 32px;
+    text-align: center;
+    font-weight: 700;
+  }
+}
+
+.perks {
+  margin: 24px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px dashed var(--border);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    font-size: 13px;
+  }
+
+  mat-icon {
+    color: var(--brand-green);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// ---------------------------------------------------------------- tabs
+
+.tabs {
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.tab-body {
+  padding: 20px 24px;
+}
+
+.description {
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+.specs {
+  width: 100%;
+  max-width: 720px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  th {
+    width: 200px;
+    background: var(--page-bg);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 900px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px;
+  }
+}

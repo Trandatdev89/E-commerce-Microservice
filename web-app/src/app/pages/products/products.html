@@ -1,0 +1,133 @@
+<div class="container page">
+  <nav class="breadcrumb">
+    <a routerLink="/">Trang chủ</a>
+    <span class="sep">/</span>
+    <a routerLink="/products">Sản phẩm</a>
+    @if (selectedCategory(); as sc) {
+      <span class="sep">/</span>
+      <span>{{ sc.label }}</span>
+    }
+  </nav>
+
+  <div class="layout">
+    <!-- ---------------------------------------------------------------- bộ lọc -->
+    <aside class="filters card">
+      <div class="filter-head">
+        <h3><mat-icon>tune</mat-icon> Bộ lọc</h3>
+        @if (hasFilter()) {
+          <button class="link" (click)="clearFilters()">Xóa tất cả</button>
+        }
+      </div>
+
+      <section>
+        <h4>Danh mục</h4>
+        <button class="opt" [class.on]="!query().categoryId" (click)="selectCategory(null)">Tất cả</button>
+        @for (f of catalog.flatCategories(); track f.category.id) {
+          <button
+            class="opt"
+            [class.on]="query().categoryId === f.category.id"
+            [style.padding-left.px]="10 + f.depth * 16"
+            (click)="selectCategory(f.category)"
+          >
+            {{ f.category.name }}
+          </button>
+        }
+      </section>
+
+      @if (catalog.brands().length) {
+        <section>
+          <h4>Thương hiệu</h4>
+          <div class="chips">
+            @for (b of catalog.brands(); track b.id) {
+              <button class="chip" [class.on]="query().brandId === b.id" (click)="selectBrand(b.id)">{{ b.name }}</button>
+            }
+          </div>
+        </section>
+      }
+
+      <section>
+        <h4>Khoảng giá</h4>
+        @for (p of pricePresets; track p.label) {
+          <button class="opt" [class.on]="isPreset(p)" (click)="isPreset(p) ? applyPrice() : applyPrice(p.min, p.max)">
+            {{ p.label }}
+          </button>
+        }
+        <div class="price-inputs">
+          <input
+            type="number"
+            min="0"
+            placeholder="Từ"
+            [ngModel]="minPriceInput()"
+            (ngModelChange)="minPriceInput.set($event)"
+          />
+          <span>–</span>
+          <input
+            type="number"
+            min="0"
+            placeholder="Đến"
+            [ngModel]="maxPriceInput()"
+            (ngModelChange)="maxPriceInput.set($event)"
+          />
+        </div>
+        <button class="btn-primary apply" (click)="applyPrice(minPriceInput(), maxPriceInput())">Áp dụng</button>
+      </section>
+
+      @for (attr of catalog.attributes(); track attr.id) {
+        <section>
+          <h4>{{ attr.name }}</h4>
+          <div class="chips">
+            @for (v of attr.values; track v.id) {
+              <mat-checkbox
+                [checked]="query().attributeValueIds?.includes(v.id)"
+                (change)="toggleAttributeValue(v.id)"
+                >{{ v.value }}</mat-checkbox
+              >
+            }
+          </div>
+        </section>
+      }
+    </aside>
+
+    <!-- ---------------------------------------------------------------- kết quả -->
+    <section class="results">
+      <div class="results-head card">
+        <div>
+          <h1>{{ title() }}</h1>
+          <span class="muted">{{ result()?.totalElements ?? 0 }} sản phẩm</span>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+          <mat-label>Sắp xếp</mat-label>
+          <mat-select [value]="query().sort" (selectionChange)="changeSort($event.value)">
+            @for (s of sorts; track s.value) {
+              <mat-option [value]="s.value">{{ s.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (!loading() && result()?.content?.length === 0) {
+        <div class="empty-state card">
+          <mat-icon>search_off</mat-icon>
+          <p>Không tìm thấy sản phẩm phù hợp.</p>
+          @if (hasFilter()) {
+            <button class="btn-pill" (click)="clearFilters()">Xóa bộ lọc</button>
+          }
+        </div>
+      } @else {
+        <app-product-grid [products]="result()?.content ?? []" [loading]="loading()" [columns]="4" />
+      }
+
+      @if ((result()?.totalPages ?? 0) > 1) {
+        <mat-paginator
+          class="card paginator"
+          [length]="result()?.totalElements ?? 0"
+          [pageIndex]="query().page ?? 0"
+          [pageSize]="query().size ?? 20"
+          [hidePageSize]="true"
+          [showFirstLastButtons]="true"
+          (page)="onPage($event)"
+        />
+      }
+    </section>
+  </div>
+</div>

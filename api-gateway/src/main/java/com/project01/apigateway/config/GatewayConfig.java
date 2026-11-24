@@ -41,7 +41,7 @@ public class GatewayConfig implements GlobalFilter, Ordered {
 
     @NonFinal
     private String[] publicEnpoint=
-            {"/identity/auth/.*","/aggregate/.*"};
+            {"/identity/auth/.*","/product/public(/.*)?","/aggregate/.*"};
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {

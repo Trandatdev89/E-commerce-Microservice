@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.project01</groupId>
+        <artifactId>project01-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>identity-contract</artifactId>
+    <packaging>jar</packaging>
+    <name>identity-contract</name>
+    <description>Hợp đồng của identity-service: event Kafka (OTP, xác thực tài khoản, đăng nhập thiết bị mới) + Feign client tài khoản</description>
+
+    <!--
+        Contract module: CHỈ chứa hình dạng dữ liệu trao đổi giữa các service
+        (event Kafka, DTO request/response, interface Feign, tên topic).
+        KHÔNG chứa entity, service, logic nghiệp vụ.
+        Đổi contract phải giữ tương thích ngược: chỉ thêm field, không xóa / đổi tên field đang dùng.
+    -->
+    <dependencies>
+        <!-- ResponseData bọc kết quả trả về của API -->
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+        <!-- optional: chỉ cần annotation @FeignClient lúc biên dịch. Service nào dùng interface Feign
+             thì đã có sẵn openfeign (qua common-feign); service chỉ dùng DTO / event không bị kéo theo -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-openfeign-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+</project>

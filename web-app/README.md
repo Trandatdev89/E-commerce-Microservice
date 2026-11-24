@@ -1,33 +1,31 @@
-# web-app
+# web-app (Angular 21 + Angular Material)
 
-This template should help get you started developing with Vue 3 in Vite.
+FE dùng để test luồng identity / profile / notification qua api-gateway.
 
-## Recommended IDE Setup
+## Chạy
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
+npm start          # http://localhost:5173, proxy /api -> http://localhost:8222 (gateway)
 ```
 
-### Compile and Hot-Reload for Development
+Port 5173 khớp với `app.frontend-url` của identity-service (link xác thực trong email trỏ về `/verify`).
 
-```sh
-npm run dev
+## Cấu trúc
+
+Giao diện dựa theo Figma "E-commerce Open Source UI Design" (màu xanh dương + vàng, footer đen).
+
+```
+src/app
+├── core/          ApiClient, ApiError, AuthService + interceptor (refresh 1 lần), guards (auth/guest/role),
+│                  product-api (public + admin), CartService (localStorage), CatalogStore (cache danh mục)
+├── layout/        StoreLayout: topbar, header (tìm kiếm, tài khoản, giỏ), thanh danh mục, footer
+├── shared/        ProductCard, ProductGrid, AuthShell, pipe vnd / priceRange
+├── pages/         home, products (lọc + sắp xếp + phân trang theo query string), product-detail (chọn biến thể),
+│                  cart, checkout (3 bước, chốt giá qua /product/private/purchase), login, register, verify, account
+└── admin/         /admin (ADMIN, SELLER): sản phẩm + SKU + ảnh + trạng thái; danh mục, thương hiệu, thuộc tính (ADMIN)
 ```
 
-### Type-Check, Compile and Minify for Production
+Dữ liệu mẫu: `database/mysql/04_seed_demo_products.sql` (8 sản phẩm, chưa có ảnh - thêm URL ở trang quản trị).
 
-```sh
-npm run build
-```
+Còn TODO: upload ảnh (file-service), giỏ hàng trên server (cart-service), tạo đơn (order-service), tồn kho (inventory-service).

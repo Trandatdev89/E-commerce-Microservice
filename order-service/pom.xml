@@ -32,6 +32,31 @@
 			<groupId>com.project01</groupId>
 			<artifactId>common-core</artifactId>
 		</dependency>
+        <!-- Contract (hợp đồng) của các service liên quan -->
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>identity-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>profile-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>product-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>cart-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>payment-contract</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.project01</groupId>
+            <artifactId>order-contract</artifactId>
+        </dependency>
 		<dependency>
 			<groupId>com.project01</groupId>
 			<artifactId>common-security-jwt</artifactId>

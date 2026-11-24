@@ -1,0 +1,142 @@
+<!-- ---------------------------------------------------------------- topbar đen -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <span>Chào mừng bạn đến với {{ brandName }}!</span>
+    <nav>
+      <a routerLink="/account"><mat-icon>local_shipping</mat-icon>Theo dõi đơn hàng</a>
+      <span class="divider"></span>
+      <a routerLink="/products" [queryParams]="{ sort: 'PRICE_ASC' }"><mat-icon>sell</mat-icon>Ưu đãi</a>
+      @if (auth.hasAnyRole('ADMIN', 'SELLER')) {
+        <span class="divider"></span>
+        <a routerLink="/admin"><mat-icon>storefront</mat-icon>Kênh người bán</a>
+      }
+    </nav>
+  </div>
+</div>
+
+<!-- ---------------------------------------------------------------- header -->
+<header class="header">
+  <div class="container header-inner">
+    <a routerLink="/" class="logo">
+      <span class="logo-mark"><mat-icon>shopping_bag</mat-icon></span>
+      <span class="logo-text">{{ brandName }}</span>
+    </a>
+
+    <form class="search" (ngSubmit)="search()">
+      <mat-icon>search</mat-icon>
+      <input
+        name="keyword"
+        [ngModel]="keyword()"
+        (ngModelChange)="keyword.set($event)"
+        placeholder="Tìm điện thoại, laptop, thời trang..."
+        autocomplete="off"
+      />
+      <button type="submit">Tìm kiếm</button>
+    </form>
+
+    <div class="actions">
+      @if (auth.isLoggedIn()) {
+        <button class="action" [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+          <span class="action-text">
+            <small>Xin chào</small>
+            <strong>{{ auth.claims()?.sub }}</strong>
+          </span>
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <a mat-menu-item routerLink="/account"><mat-icon>person</mat-icon>Tài khoản của tôi</a>
+          <a mat-menu-item routerLink="/cart"><mat-icon>shopping_cart</mat-icon>Giỏ hàng</a>
+          @if (auth.hasAnyRole('ADMIN', 'SELLER')) {
+            <a mat-menu-item routerLink="/admin"><mat-icon>dashboard</mat-icon>Trang quản trị</a>
+          }
+          <mat-divider />
+          <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Đăng xuất</button>
+        </mat-menu>
+      } @else {
+        <a class="action" routerLink="/login">
+          <mat-icon>person_outline</mat-icon>
+          <span class="action-text">
+            <small>Đăng nhập</small>
+            <strong>Tài khoản</strong>
+          </span>
+        </a>
+      }
+
+      <a class="action" routerLink="/cart">
+        <mat-icon [matBadge]="cart.count()" [matBadgeHidden]="cart.count() === 0" matBadgeColor="warn" aria-hidden="false"
+          >shopping_cart</mat-icon
+        >
+        <span class="action-text">
+          <small>Giỏ hàng</small>
+          <strong>{{ cart.count() }} sản phẩm</strong>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ---- thanh danh mục: mỗi danh mục gốc là 1 pill, có danh mục con thì mở menu -->
+  <nav class="container category-bar">
+    <a class="cat-pill active" routerLink="/products">
+      <mat-icon>apps</mat-icon>
+      Tất cả sản phẩm
+    </a>
+    @for (cat of catalog.categories(); track cat.id) {
+      @if (cat.children.length) {
+        <button class="cat-pill" [matMenuTriggerFor]="childMenu">
+          {{ cat.name }}
+          <mat-icon>expand_more</mat-icon>
+        </button>
+        <mat-menu #childMenu="matMenu">
+          <a mat-menu-item routerLink="/products" [queryParams]="{ categoryId: cat.id }">Tất cả {{ cat.name }}</a>
+          @for (child of cat.children; track child.id) {
+            <a mat-menu-item routerLink="/products" [queryParams]="{ categoryId: child.id }">{{ child.name }}</a>
+          }
+        </mat-menu>
+      } @else {
+        <a class="cat-pill" routerLink="/products" [queryParams]="{ categoryId: cat.id }">{{ cat.name }}</a>
+      }
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<!-- ---------------------------------------------------------------- footer -->
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a routerLink="/" class="logo logo-light">
+        <span class="logo-mark"><mat-icon>shopping_bag</mat-icon></span>
+        <span class="logo-text">{{ brandName }}</span>
+      </a>
+      <p class="footer-text">Mua sắm điện thoại, laptop, thời trang chính hãng với giá tốt mỗi ngày.</p>
+      <p class="footer-contact"><mat-icon>call</mat-icon> 1900 1234</p>
+      <p class="footer-contact"><mat-icon>mail</mat-icon> support&#64;uniteddeals.vn</p>
+    </div>
+    <div>
+      <h4>Danh mục</h4>
+      @for (cat of catalog.categories(); track cat.id) {
+        <a routerLink="/products" [queryParams]="{ categoryId: cat.id }">{{ cat.name }}</a>
+      }
+    </div>
+    <div>
+      <h4>Hỗ trợ khách hàng</h4>
+      <a routerLink="/account">Tài khoản của tôi</a>
+      <a routerLink="/cart">Giỏ hàng</a>
+      <a routerLink="/account">Theo dõi đơn hàng</a>
+      <a routerLink="/register">Đăng ký thành viên</a>
+    </div>
+    <div>
+      <h4>Chính sách</h4>
+      <span>Giao hàng toàn quốc</span>
+      <span>Đổi trả trong 7 ngày</span>
+      <span>Bảo hành chính hãng</span>
+      <span>Thanh toán COD, VNPAY, MoMo</span>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">© {{ year }} {{ brandName }} · Đồ án microservice (Spring Cloud + Angular)</div>
+  </div>
+</footer>

@@ -1,6 +1,6 @@
 package com.project01.paymentservice.config;
 
-import com.project01.event.dto.PaymentConfirm;
+import com.project01.contract.payment.PaymentTopics;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -40,6 +40,6 @@ public class KafkaProducerConfig {
 
     @Bean
     public NewTopic paymentTopic() {
-        return new NewTopic("payment-topic", 3, (short) 1);
+        return new NewTopic(PaymentTopics.PAYMENT_CREATED, 3, (short) 1);
     }
 }

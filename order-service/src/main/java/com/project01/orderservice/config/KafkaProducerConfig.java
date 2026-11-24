@@ -1,5 +1,6 @@
 package com.project01.orderservice.config;
 
+import com.project01.contract.order.OrderTopics;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -38,6 +39,6 @@ public class KafkaProducerConfig {
 
     @Bean
     public NewTopic orderTopic() {
-        return new NewTopic("order-topic", 3, (short) 1);
+        return new NewTopic(OrderTopics.ORDER_PLACED, 3, (short) 1);
     }
 }

@@ -3,7 +3,7 @@ package com.project01.orderservice.convertor;
 import com.project01.orderservice.dto.request.OrderRequest;
 import com.project01.orderservice.dto.response.OrderItemResponse;
 import com.project01.orderservice.dto.response.OrderResponse;
-import com.project01.orderservice.dto.response.PurchaseResponse;
+import com.project01.contract.product.dto.PurchaseItemResponse;
 import com.project01.orderservice.entity.Order;
 import com.project01.orderservice.entity.OrderItem;
 import com.project01.orderservice.enums.OrderStatus;
@@ -40,7 +40,7 @@ public class OrderConvertor {
                 .build();
     }
 
-    public OrderItem toOrderItem(Long orderId, PurchaseResponse purchase) {
+    public OrderItem toOrderItem(Long orderId, PurchaseItemResponse purchase) {
         return OrderItem.builder()
                 .orderId(orderId)
                 .skuId(purchase.getSkuId())

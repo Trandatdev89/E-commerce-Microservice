@@ -1,0 +1,20 @@
+.verified {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mat-sys-primary);
+}
+.error {
+  color: var(--mat-sys-error);
+}
+.resend {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.resend mat-form-field {
+  flex: 1;
+}
+.hidden {
+  display: none;
+}

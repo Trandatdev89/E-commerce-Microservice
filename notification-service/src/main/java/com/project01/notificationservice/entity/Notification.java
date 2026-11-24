@@ -15,8 +15,8 @@ import java.util.Map;
 /**
  * Mỗi document là 1 thông báo đã gửi (hoặc đang gửi) tới 1 người nhận qua 1 kênh.
  * <p>
- * Thay cho thiết kế cũ (1 document chứa 3 field payload OrderConfirm / PaymentConfirm /
- * VerifyAccountRequest, phần lớn null): giờ cấu trúc giống nhau cho mọi loại, dữ liệu riêng
+ * Thay cho thiết kế cũ (1 document chứa 3 field payload OrderPlacedEvent / PaymentCreatedEvent /
+ * OtpRequestedEvent, phần lớn null): giờ cấu trúc giống nhau cho mọi loại, dữ liệu riêng
  * của từng loại để trong {@link #metadata}, và không bao giờ lưu OTP.
  */
 @Getter

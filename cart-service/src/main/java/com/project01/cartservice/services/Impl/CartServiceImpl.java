@@ -1,8 +1,8 @@
 package com.project01.cartservice.services.Impl;
 
 import com.project01.cartservice.convertor.CartConvertor;
-import com.project01.cartservice.dto.request.CartRequest;
-import com.project01.cartservice.dto.response.CartResponse;
+import com.project01.cartservice.dto.request.CartItemRequest;
+import com.project01.cartservice.dto.response.CartItemResponse;
 import com.project01.cartservice.entity.Cart;
 import com.project01.cartservice.entity.CartItem;
 import com.project01.cartservice.exception.ErrorCode;
@@ -28,23 +28,23 @@ public class CartServiceImpl implements CartService {
 
     @Override
     @Transactional
-    public void addItemCart(CartRequest cartRequest) {
-        if (cartRequest.quantity() == null || cartRequest.quantity() <= 0) {
+    public void addItemCart(CartItemRequest cartItemRequest) {
+        if (cartItemRequest.quantity() == null || cartItemRequest.quantity() <= 0) {
             throw new BusinessException(ErrorCode.BAD_REQUEST);
         }
-        Cart cart = cartRepository.findByUserId(cartRequest.userId())
-                .orElseGet(() -> cartRepository.save(Cart.builder().userId(cartRequest.userId()).build()));
+        Cart cart = cartRepository.findByUserId(cartItemRequest.userId())
+                .orElseGet(() -> cartRepository.save(Cart.builder().userId(cartItemRequest.userId()).build()));
 
-        CartItem item = cartItemRepository.findByCartIdAndSkuId(cart.getId(), cartRequest.skuId())
-                .orElseGet(() -> CartItem.builder().cartId(cart.getId()).skuId(cartRequest.skuId()).build());
-        item.setQuantity(cartRequest.quantity());
+        CartItem item = cartItemRepository.findByCartIdAndSkuId(cart.getId(), cartItemRequest.skuId())
+                .orElseGet(() -> CartItem.builder().cartId(cart.getId()).skuId(cartItemRequest.skuId()).build());
+        item.setQuantity(cartItemRequest.quantity());
         cartItemRepository.save(item);
 
-        redisService.deleteData(cacheKey(cartRequest.userId()));
+        redisService.deleteData(cacheKey(cartItemRequest.userId()));
     }
 
     @Override
-    public List<CartResponse> getItemFromCart(String userId) {
+    public List<CartItemResponse> getItemFromCart(String userId) {
         String key = cacheKey(userId);
         if (redisService.existsKey(key)) {
             return redisService.getData(key);
@@ -55,7 +55,7 @@ public class CartServiceImpl implements CartService {
         if (items.isEmpty()) {
             throw new BusinessException(ErrorCode.CART_EMPTY);
         }
-        List<CartResponse> cartResponse = cartConvertor.toCartResponses(userId, items);
+        List<CartItemResponse> cartResponse = cartConvertor.toCartResponses(userId, items);
         redisService.saveData(key, cartResponse);
         return cartResponse;
     }

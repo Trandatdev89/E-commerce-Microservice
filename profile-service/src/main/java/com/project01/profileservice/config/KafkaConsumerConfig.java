@@ -31,7 +31,7 @@ public class KafkaConsumerConfig {
         // group-id cố định: restart service đọc tiếp từ offset cũ, không mất event
         props.put(ConsumerConfig.GROUP_ID_CONFIG, "profile-service");
         // Chỉ tin class trong package hợp đồng event
-        props.put(JsonDeserializer.TRUSTED_PACKAGES, "com.project01.event.dto");
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "com.project01.contract.identity.event");
         // Lần đầu chạy thì đọc từ đầu topic, không bỏ sót tài khoản xác thực lúc service đang tắt
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);

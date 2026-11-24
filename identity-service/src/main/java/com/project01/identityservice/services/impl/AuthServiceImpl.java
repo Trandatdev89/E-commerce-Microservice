@@ -5,15 +5,15 @@ import com.project01.common.core.exception.BusinessException;
 import com.project01.common.core.services.RedisService;
 import com.project01.common.security.jwt.CustomUserDetail;
 import com.project01.common.security.jwt.Role;
-import com.project01.event.dto.AccountVerifiedEvent;
-import com.project01.event.dto.NewDeviceLoginEvent;
-import com.project01.event.dto.VerifyAccountRequest;
-import com.project01.identityservice.dto.request.AuthenticationRequest;
+import com.project01.contract.identity.event.AccountVerifiedEvent;
+import com.project01.contract.identity.event.NewDeviceLoginEvent;
+import com.project01.contract.identity.event.OtpRequestedEvent;
+import com.project01.identityservice.dto.request.LoginRequest;
 import com.project01.identityservice.dto.request.LogoutRequest;
 import com.project01.identityservice.dto.request.RefreshTokenRequest;
-import com.project01.identityservice.dto.response.AuthenticationResponse;
+import com.project01.identityservice.dto.response.TokenResponse;
 import com.project01.identityservice.dto.response.IntrospectTokenResponse;
-import com.project01.identityservice.dto.response.RegisterDTO;
+import com.project01.identityservice.dto.request.RegisterRequest;
 import com.project01.identityservice.dto.response.RegisterResponse;
 import com.project01.identityservice.entity.AccountEntity;
 import com.project01.identityservice.entity.AccountRoleEntity;
@@ -73,9 +73,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public RegisterResponse createAccount(RegisterDTO registerDTO) {
-        String username = registerDTO.getUsername().trim();
-        String email = registerDTO.getEmail().trim().toLowerCase(Locale.ROOT);
+    public RegisterResponse createAccount(RegisterRequest registerRequest) {
+        String username = registerRequest.getUsername().trim();
+        String email = registerRequest.getEmail().trim().toLowerCase(Locale.ROOT);
 
         if (accountRepository.existsByUsername(username)) {
             throw new BusinessException(ErrorCode.USER_EXITSED);
@@ -87,8 +87,8 @@ public class AuthServiceImpl implements AuthService {
         AccountEntity account = accountRepository.save(AccountEntity.builder()
                 .username(username)
                 .email(email)
-                .phone(registerDTO.getPhone())
-                .passwordHash(passwordEncoder.encode(registerDTO.getPassword()))
+                .phone(registerRequest.getPhone())
+                .passwordHash(passwordEncoder.encode(registerRequest.getPassword()))
                 .status(AccountStatus.PENDING)
                 .emailVerified(false)
                 .build());
@@ -102,14 +102,14 @@ public class AuthServiceImpl implements AuthService {
                 .build());
 
         // Hồ sơ tạm KHÔNG chứa mật khẩu (Redis lưu dạng JSON đọc được)
-        RegisterDTO pendingProfile = RegisterDTO.builder()
+        RegisterRequest pendingProfile = RegisterRequest.builder()
                 .userid(account.getId())
                 .username(username)
                 .email(email)
-                .firstName(registerDTO.getFirstName())
-                .lastName(registerDTO.getLastName())
-                .phone(registerDTO.getPhone())
-                .address(registerDTO.getAddress())
+                .firstName(registerRequest.getFirstName())
+                .lastName(registerRequest.getLastName())
+                .phone(registerRequest.getPhone())
+                .address(registerRequest.getAddress())
                 .build();
         redisService.saveDataOnTime(RedisKeyUtil.generateKey(RedisKeyUtil.PENDING_PROFILE, account.getId()),
                 pendingProfile, PENDING_PROFILE_TTL_HOURS, TimeUnit.HOURS);
@@ -140,7 +140,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         String pendingProfileKey = RedisKeyUtil.generateKey(RedisKeyUtil.PENDING_PROFILE, userId);
-        RegisterDTO pendingProfile = redisService.getData(pendingProfileKey);
+        RegisterRequest pendingProfile = redisService.getData(pendingProfileKey);
         if (pendingProfile == null) {
             throw new BusinessException(ErrorCode.REGISTRATION_EXPIRED);
         }
@@ -189,7 +189,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public AuthenticationResponse login(AuthenticationRequest request, ClientInfo clientInfo) {
+    public TokenResponse login(LoginRequest request, ClientInfo clientInfo) {
         String login = request.getUsername().trim();
         AccountEntity account = accountRepository.findByUsernameOrEmail(login, login.toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_CREDENTIALS));
@@ -218,7 +218,7 @@ public class AuthServiceImpl implements AuthService {
      */
     @Override
     @Transactional
-    public AuthenticationResponse refreshToken(RefreshTokenRequest request, ClientInfo clientInfo) {
+    public TokenResponse refreshToken(RefreshTokenRequest request, ClientInfo clientInfo) {
         RefreshTokenService.Rotation rotation = refreshTokenService.rotate(
                 request.getRefreshToken(), clientInfo.userAgent(), clientInfo.ipAddress());
         AccountEntity account = accountRepository.findById(rotation.accountId())
@@ -256,9 +256,9 @@ public class AuthServiceImpl implements AuthService {
         redisService.saveDataOnTime(RedisKeyUtil.generateKey(RedisKeyUtil.OTP_RESEND_COOLDOWN, account.getId()),
                 "1", OTP_RESEND_COOLDOWN_SECONDS, TimeUnit.SECONDS);
 
-        identityProducer.sendVerifyAccount(VerifyAccountRequest.builder()
-                .token(otpCode)
-                .linkUrl(frontendUrl)
+        identityProducer.sendOtpRequested(OtpRequestedEvent.builder()
+                .otp(otpCode)
+                .frontendUrl(frontendUrl)
                 .userId(account.getId())
                 .email(account.getEmail())
                 .build());
@@ -308,11 +308,11 @@ public class AuthServiceImpl implements AuthService {
                 .build());
     }
 
-    private AuthenticationResponse buildTokenResponse(AccountEntity account, RefreshTokenService.IssuedToken refreshToken) {
+    private TokenResponse buildTokenResponse(AccountEntity account, RefreshTokenService.IssuedToken refreshToken) {
         List<String> roles = roleRepository.findActiveRoleCodesByAccountId(account.getId());
         CustomUserDetail userDetail = new CustomUserDetail(account.getId(), account.getUsername(),
                 account.getPasswordHash(), roles, true, true);
-        return AuthenticationResponse.builder()
+        return TokenResponse.builder()
                 .accessToken(jwtService.generateAccessToken(userDetail, refreshToken.sessionId()))
                 .refreshToken(refreshToken.rawToken())
                 .expiresIn(jwtService.getAccessTokenTtlSeconds())

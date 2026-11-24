@@ -1,0 +1,184 @@
+<div class="container page">
+<nav class="breadcrumb">
+  <a routerLink="/">Trang chủ</a>
+  <span class="sep">/</span>
+  <span>Tài khoản của tôi</span>
+</nav>
+<h1 class="page-title">Tài khoản của tôi</h1>
+
+<div class="grid">
+  <!-- ---------------------------------------------------------------- token -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>key</mat-icon>
+      <mat-card-title>Access token</mat-card-title>
+      <mat-card-subtitle>Giải mã payload JWT (không kiểm tra chữ ký)</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (auth.claims(); as c) {
+        <dl class="info">
+          <dt>Username (sub)</dt>
+          <dd>{{ c.sub }}</dd>
+          <dt>User ID</dt>
+          <dd><code>{{ c.userId }}</code></dd>
+          <dt>Roles (scope)</dt>
+          <dd>
+            <mat-chip-set>
+              @for (role of auth.roles(); track role) {
+                <mat-chip>{{ role }}</mat-chip>
+              }
+            </mat-chip-set>
+          </dd>
+          <dt>Session ID (sid)</dt>
+          <dd>{{ c.sid ?? '—' }}</dd>
+          <dt>Hết hạn</dt>
+          <dd [class.expired]="secondsLeft() === 0">
+            {{ c.exp * 1000 | date: 'HH:mm:ss dd/MM' }} · còn {{ countdown() }}
+            @if (secondsLeft() === 0) {
+              <span class="muted">(request tiếp theo sẽ tự refresh)</span>
+            }
+          </dd>
+        </dl>
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-stroked-button (click)="refreshToken()" [disabled]="refreshing()">
+        <mat-icon>autorenew</mat-icon> Refresh token
+      </button>
+      <button mat-flat-button (click)="logout()">
+        <mat-icon>logout</mat-icon> Đăng xuất
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <!-- ---------------------------------------------------------------- profile -->
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>badge</mat-icon>
+      <mat-card-title>Hồ sơ</mat-card-title>
+      <mat-card-subtitle>GET /profile/external/private/{{ auth.claims()?.userId }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (profile(); as p) {
+        <dl class="info">
+          <dt>Họ tên</dt>
+          <dd>{{ p.lastName }} {{ p.firstName }}</dd>
+          <dt>Email</dt>
+          <dd>{{ p.email }}</dd>
+          <dt>Điện thoại</dt>
+          <dd>{{ p.phone || '—' }}</dd>
+          <dt>Địa chỉ</dt>
+          <dd>{{ p.address || '—' }}</dd>
+        </dl>
+      } @else if (profileError(); as msg) {
+        <p class="muted">{{ msg }}</p>
+      } @else {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button (click)="loadProfile()"><mat-icon>refresh</mat-icon> Tải lại</button>
+    </mat-card-actions>
+  </mat-card>
+</div>
+
+<!-- ---------------------------------------------------------------- sessions -->
+<mat-card appearance="outlined" class="section">
+  @if (sessionsLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-icon mat-card-avatar>devices</mat-icon>
+    <mat-card-title>Thiết bị đang đăng nhập</mat-card-title>
+    <mat-card-subtitle>GET /identity/sessions · DELETE /identity/sessions/{{ '{' }}id{{ '}' }}</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <table mat-table [dataSource]="sessions()" class="full-width">
+      <ng-container matColumnDef="device">
+        <th mat-header-cell *matHeaderCellDef>Thiết bị</th>
+        <td mat-cell *matCellDef="let s">
+          <strong>{{ s.browser }}</strong> · {{ s.os }} <span class="muted">({{ s.device }})</span>
+          @if (s.current) {
+            <mat-chip-set class="inline-chip"><mat-chip highlighted>Phiên này</mat-chip></mat-chip-set>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="ipAddress">
+        <th mat-header-cell *matHeaderCellDef>IP</th>
+        <td mat-cell *matCellDef="let s">{{ s.ipAddress || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="lastActiveAt">
+        <th mat-header-cell *matHeaderCellDef>Hoạt động gần nhất</th>
+        <td mat-cell *matCellDef="let s">{{ s.lastActiveAt | date: 'HH:mm dd/MM/yyyy' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="expiresAt">
+        <th mat-header-cell *matHeaderCellDef>Hết hạn</th>
+        <td mat-cell *matCellDef="let s">{{ s.expiresAt | date: 'HH:mm dd/MM/yyyy' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let s" class="actions">
+          <button mat-icon-button (click)="revokeSession(s)" matTooltip="Đăng xuất thiết bị này">
+            <mat-icon>logout</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="sessionColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: sessionColumns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell muted" [attr.colspan]="sessionColumns.length">Không có phiên nào</td>
+      </tr>
+    </table>
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-button (click)="loadSessions()"><mat-icon>refresh</mat-icon> Tải lại</button>
+  </mat-card-actions>
+</mat-card>
+
+<!-- ---------------------------------------------------------------- notifications -->
+<mat-card appearance="outlined" class="section">
+  @if (notificationsLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-icon
+      mat-card-avatar
+      [matBadge]="unreadCount()"
+      [matBadgeHidden]="unreadCount() === 0"
+      matBadgeColor="warn"
+      aria-hidden="false"
+      >notifications</mat-icon
+    >
+    <mat-card-title>Thông báo</mat-card-title>
+    <mat-card-subtitle>GET /notification/me · {{ unreadCount() }} chưa đọc · bấm vào để đánh dấu đã đọc</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-list>
+      @for (n of notifications(); track n.id) {
+        <mat-list-item (click)="markAsRead(n)" [class.unread]="!n.read" lines="2">
+          <mat-icon matListItemIcon>{{ notificationIcon(n) }}</mat-icon>
+          <span matListItemTitle>{{ n.subject }}</span>
+          <span matListItemLine class="muted">
+            {{ n.type }} · {{ n.channel }} · {{ n.status }} · {{ n.createdAt | date: 'HH:mm dd/MM/yyyy' }}
+          </span>
+          @if (!n.read) {
+            <span matListItemMeta class="dot"></span>
+          }
+        </mat-list-item>
+      } @empty {
+        <p class="muted">Chưa có thông báo nào</p>
+      }
+    </mat-list>
+    <mat-paginator
+      [length]="notificationTotal()"
+      [pageIndex]="notificationPage()"
+      [pageSize]="notificationSize()"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="onNotificationPage($event)"
+    />
+  </mat-card-content>
+  <mat-card-actions align="end">
+    <button mat-button (click)="loadNotifications()"><mat-icon>refresh</mat-icon> Tải lại</button>
+  </mat-card-actions>
+</mat-card>
+</div>

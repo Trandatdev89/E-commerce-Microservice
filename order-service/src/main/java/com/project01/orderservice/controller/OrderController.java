@@ -39,7 +39,7 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('ADMIN','CLIENT')")
     @Operation(summary = "API lấy ra tất cả đơn đặt hàng của từng khách hàng",
             description = "Lấy ra tất cả đơn hàng  của từng khách hàng thông qua ID")
-    public ResponseData<List<OrderResponse>> getOrderByCustomerId(@PathVariable String id) {
+    public ResponseData<List<OrderResponse>> getOrderByCustomerId(@PathVariable(name = "id") String id) {
         return new ResponseData<List<OrderResponse>>().success(orderService.getOrderByCustomerId(id));
     }
 
@@ -47,7 +47,7 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('ADMIN','CLIENT')")
     @Operation(summary = "API lấy ra đơn hàng thông qua mã đơn hàng",
             description = "API lấy ra đơn hàng thông qua mã đơn hàng")
-    public ResponseData<OrderResponse> getOrderByReferenceOrder(@RequestParam String referenceOrder) {
+    public ResponseData<OrderResponse> getOrderByReferenceOrder(@RequestParam(name = "referenceOrder") String referenceOrder) {
         return new ResponseData<OrderResponse>().success(orderService.getOrderByReferenceOrder(referenceOrder));
     }
 
@@ -55,7 +55,7 @@ public class OrderController {
     @PreAuthorize("hasAnyRole('ADMIN','CLIENT')")
     @Operation(summary = "API hủy đơn hàng thông qua mã đơn hàng",
             description = "Chuyển các đơn sang CANCELLED (không xóa dữ liệu). reasonCode lấy từ ord_cancel_reason, mặc định CUSTOMER_CHANGED_MIND")
-    public ResponseData<Void> cancelOrderByReference(@PathVariable List<String> reference,
+    public ResponseData<Void> cancelOrderByReference(@PathVariable(name = "reference") List<String> reference,
                                               @RequestParam(required = false) String reasonCode) {
         orderService.cancelOrders(reference, reasonCode);
         return new ResponseData<Void>().success();

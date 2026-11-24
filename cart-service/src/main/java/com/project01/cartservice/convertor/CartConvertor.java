@@ -1,9 +1,9 @@
 package com.project01.cartservice.convertor;
 
-import com.project01.cartservice.dto.response.CartResponse;
-import com.project01.cartservice.dto.response.SkuResponse;
+import com.project01.cartservice.dto.response.CartItemResponse;
+import com.project01.contract.product.dto.SkuResponse;
 import com.project01.cartservice.entity.CartItem;
-import com.project01.cartservice.repository.httpClient.ProductClient;
+import com.project01.contract.product.client.ProductClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -20,14 +20,14 @@ public class CartConvertor {
     private final ProductClient productClient;
 
     /** Gọi product-service 1 lần cho cả giỏ để lấy tên, ảnh, giá hiện tại. */
-    public List<CartResponse> toCartResponses(String userId, List<CartItem> items) {
+    public List<CartItemResponse> toCartResponses(String userId, List<CartItem> items) {
         List<Long> skuIds = items.stream().map(CartItem::getSkuId).toList();
         Map<Long, SkuResponse> skuById = productClient.getSkusByIds(skuIds).getData().stream()
                 .collect(Collectors.toMap(SkuResponse::getId, Function.identity()));
 
         return items.stream().map(item -> {
             SkuResponse sku = skuById.get(item.getSkuId());
-            CartResponse.CartResponseBuilder builder = CartResponse.builder()
+            CartItemResponse.CartItemResponseBuilder builder = CartItemResponse.builder()
                     .id(item.getId())
                     .userId(userId)
                     .skuId(item.getSkuId())

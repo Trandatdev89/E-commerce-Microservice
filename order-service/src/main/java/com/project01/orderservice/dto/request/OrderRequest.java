@@ -1,6 +1,6 @@
 package com.project01.orderservice.dto.request;
 
-import com.project01.orderservice.enums.PaymentMethod;
+import com.project01.contract.payment.PaymentMethod;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import com.project01.contract.product.dto.PurchaseItemRequest;
 
 /**
  * Không có field tổng tiền: server tự tính từ giá hiện tại của product-service.
@@ -24,7 +25,7 @@ public class OrderRequest {
     private String customerId;
     @Valid
     @NotEmpty(message = "You should at least purchase one product")
-    private List<PurchaseRequest> purchaseRequests;
+    private List<PurchaseItemRequest> items;
     @NotNull(message = "Payment method should be precised")
     private PaymentMethod paymentMethod;
 

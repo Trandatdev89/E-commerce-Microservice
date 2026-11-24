@@ -2,7 +2,7 @@ package com.project01.identityservice.services.impl;
 
 import com.project01.common.core.exception.BusinessException;
 import com.project01.identityservice.converter.AccountConverter;
-import com.project01.identityservice.dto.response.AccountDTO;
+import com.project01.contract.identity.dto.AccountResponse;
 import com.project01.identityservice.entity.AccountEntity;
 import com.project01.identityservice.entity.AccountRoleEntity;
 import com.project01.identityservice.entity.RoleEntity;
@@ -30,26 +30,26 @@ public class AccountServiceImpl implements AccountService {
     private final AccountConverter accountConverter;
 
     @Override
-    public List<AccountDTO> getAllAccount() {
-        return toAccountDTOs(accountRepository.findAll());
+    public List<AccountResponse> getAllAccount() {
+        return toAccountResponses(accountRepository.findAll());
     }
 
     @Override
-    public AccountDTO getAccountById(String id) {
+    public AccountResponse getAccountById(String id) {
         AccountEntity accountEntity = accountRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOTFOUND));
-        return accountConverter.toAccountDTO(accountEntity, roleRepository.findActiveRoleCodesByAccountId(id));
+        return accountConverter.toAccountResponse(accountEntity, roleRepository.findActiveRoleCodesByAccountId(id));
     }
 
     @Override
-    public List<AccountDTO> searchAccountByUsername(String username) {
-        return toAccountDTOs(accountRepository.findAllByUsernameContaining(username));
+    public List<AccountResponse> searchAccountByUsername(String username) {
+        return toAccountResponses(accountRepository.findAllByUsernameContaining(username));
     }
 
     /**
      * Lấy role của cả danh sách tài khoản bằng 2 query, tránh N+1.
      */
-    private List<AccountDTO> toAccountDTOs(List<AccountEntity> accounts) {
+    private List<AccountResponse> toAccountResponses(List<AccountEntity> accounts) {
         if (accounts.isEmpty()) {
             return List.of();
         }
@@ -64,7 +64,7 @@ public class AccountServiceImpl implements AccountService {
                         Collectors.mapping(ar -> roleCodeById.get(ar.getRoleId()), Collectors.toList())));
 
         return accounts.stream()
-                .map(account -> accountConverter.toAccountDTO(account,
+                .map(account -> accountConverter.toAccountResponse(account,
                         rolesByAccountId.getOrDefault(account.getId(), List.of())))
                 .toList();
     }

@@ -1,13 +1,13 @@
 package com.project01.paymentservice.service;
 
 import com.project01.common.core.exception.BusinessException;
-import com.project01.paymentservice.dto.PaymentDTO;
-import com.project01.paymentservice.dto.PaymentDTOResponse;
+import com.project01.contract.payment.dto.CreatePaymentRequest;
+import com.project01.paymentservice.dto.PaymentResponse;
 import com.project01.paymentservice.entity.Payment;
 import com.project01.paymentservice.entity.PaymentStatus;
 import com.project01.paymentservice.exception.ErrorCode;
-import com.project01.paymentservice.kafka.NotificationProducer;
-import com.project01.event.dto.PaymentConfirm;
+import com.project01.paymentservice.kafka.PaymentEventProducer;
+import com.project01.contract.payment.event.PaymentCreatedEvent;
 import com.project01.paymentservice.repository.PaymentMethodRepository;
 import com.project01.paymentservice.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final PaymentMethodRepository paymentMethodRepository;
-    private final NotificationProducer notificationProducer;
+    private final PaymentEventProducer paymentEventProducer;
 
 
     /**
@@ -32,48 +32,45 @@ public class PaymentService {
      * (retry do timeout...) sẽ nhận lại đúng payment cũ thay vì tạo bản ghi trùng.
      */
     @Transactional
-    public Long createPayment(PaymentDTO paymentDTO) {
-        if (paymentDTO == null) {
+    public Long createPayment(CreatePaymentRequest request) {
+        if (request == null) {
             return null;
         }
-        var existing = paymentRepository.findByIdempotencyKey(paymentDTO.getOrderReference());
+        var existing = paymentRepository.findByIdempotencyKey(request.getOrderCode());
         if (existing.isPresent()) {
             return existing.get().getId();
         }
-        if (paymentDTO.getPaymentMethod() == null
-                || !paymentMethodRepository.existsById(paymentDTO.getPaymentMethod().name())) {
+        if (request.getPaymentMethod() == null
+                || !paymentMethodRepository.existsById(request.getPaymentMethod().name())) {
             throw new BusinessException(ErrorCode.PAYMENT_METHOD_INVALID);
         }
 
         Payment payment = paymentRepository.save(Payment
                 .builder()
                 .paymentCode("PAY-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase(Locale.ROOT))
-                .orderCode(paymentDTO.getOrderReference())
-                .customerId(paymentDTO.getCustomerId())
-                .paymentMethod(paymentDTO.getPaymentMethod())
-                .amount(paymentDTO.getAmount())
+                .orderCode(request.getOrderCode())
+                .customerId(request.getCustomerId())
+                .paymentMethod(request.getPaymentMethod())
+                .amount(request.getAmount())
                 .status(PaymentStatus.PENDING)
-                .idempotencyKey(paymentDTO.getOrderReference())
+                .idempotencyKey(request.getOrderCode())
                 .build());
 
-        notificationProducer.sendNotification(PaymentConfirm.builder()
-                        .customerId(paymentDTO.getCustomerId())
-                        .orderReference(paymentDTO.getOrderReference())
-                        .paymentMethod(paymentDTO.getPaymentMethod())
-                        .amount(paymentDTO.getAmount())
-                        .customerEmail(paymentDTO.getCustomer().email())
-                        .customerFirstname(paymentDTO.getCustomer().firstName())
-                        .customerLastname(paymentDTO.getCustomer().lastName())
+        paymentEventProducer.sendPaymentCreated(PaymentCreatedEvent.builder()
+                .customerId(request.getCustomerId())
+                .orderCode(request.getOrderCode())
+                .paymentMethod(request.getPaymentMethod())
+                .amount(request.getAmount())
+                .customer(request.getCustomer())
                 .build());
-
 
         return payment.getId();
     }
 
-    public PaymentDTOResponse getPaymentByOrderCode(String orderCode){
+    public PaymentResponse getPaymentByOrderCode(String orderCode){
         Payment payment = paymentRepository.findTopByOrderCodeOrderByCreatedAtDesc(orderCode)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_NOTFOUND));
-        return PaymentDTOResponse.builder()
+        return PaymentResponse.builder()
                 .id(payment.getId())
                 .paymentCode(payment.getPaymentCode())
                 .orderCode(payment.getOrderCode())

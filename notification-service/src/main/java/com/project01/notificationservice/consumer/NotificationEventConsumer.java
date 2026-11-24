@@ -1,10 +1,13 @@
 package com.project01.notificationservice.consumer;
 
-import com.project01.event.dto.NewDeviceLoginEvent;
-import com.project01.event.dto.OrderConfirm;
-import com.project01.event.dto.PaymentConfirm;
-import com.project01.event.dto.PurchaseResponse;
-import com.project01.event.dto.VerifyAccountRequest;
+import com.project01.contract.identity.IdentityTopics;
+import com.project01.contract.order.OrderTopics;
+import com.project01.contract.payment.PaymentTopics;
+import com.project01.contract.identity.event.NewDeviceLoginEvent;
+import com.project01.contract.order.event.OrderPlacedEvent;
+import com.project01.contract.payment.event.PaymentCreatedEvent;
+import com.project01.contract.order.event.OrderLineItem;
+import com.project01.contract.identity.event.OtpRequestedEvent;
 import com.project01.notificationservice.dto.NotificationCommand;
 import com.project01.notificationservice.enums.NotificationType;
 import com.project01.notificationservice.service.NotificationService;
@@ -38,57 +41,57 @@ public class NotificationEventConsumer {
 
     private final NotificationService notificationService;
 
-    @KafkaListener(topics = "identity-topic", containerFactory = "kafkaListenerContainerFactory")
-    public void onVerifyAccount(VerifyAccountRequest event) {
-        String verifyUrl = event.getLinkUrl() + "/verify?userId=" + event.getUserId() + "&token=" + event.getToken();
+    @KafkaListener(topics = IdentityTopics.OTP_REQUESTED, containerFactory = "kafkaListenerContainerFactory")
+    public void onOtpRequested(OtpRequestedEvent event) {
+        String verifyUrl = event.getFrontendUrl() + "/verify?userId=" + event.getUserId() + "&token=" + event.getOtp();
         notificationService.send(NotificationCommand.builder()
                 .type(NotificationType.VERIFY_ACCOUNT)
-                .dedupKey(NotificationType.VERIFY_ACCOUNT + ":" + event.getUserId() + ":" + sha256(event.getToken()).substring(0, 16))
+                .dedupKey(NotificationType.VERIFY_ACCOUNT + ":" + event.getUserId() + ":" + sha256(event.getOtp()).substring(0, 16))
                 .userId(event.getUserId())
                 .recipient(event.getEmail())
                 .recipientName(event.getEmail())
                 .referenceId(event.getUserId())
-                .variables(mapOf("otp", event.getToken(), "verifyUrl", verifyUrl))
+                .variables(mapOf("otp", event.getOtp(), "verifyUrl", verifyUrl))
                 .metadata(mapOf())
                 .build());
     }
 
-    @KafkaListener(topics = "order-topic", containerFactory = "kafkaListenerContainerFactory")
-    public void onOrderConfirmed(OrderConfirm event) {
+    @KafkaListener(topics = OrderTopics.ORDER_PLACED, containerFactory = "kafkaListenerContainerFactory")
+    public void onOrderPlaced(OrderPlacedEvent event) {
         String customerName = fullName(event.getCustomer().getFirstName(), event.getCustomer().getLastName());
         notificationService.send(NotificationCommand.builder()
                 .type(NotificationType.ORDER_CONFIRMATION)
-                .dedupKey(NotificationType.ORDER_CONFIRMATION + ":" + event.getOrderReference())
+                .dedupKey(NotificationType.ORDER_CONFIRMATION + ":" + event.getOrderCode())
                 .userId(event.getCustomerId())
                 .recipient(event.getCustomer().getEmail())
                 .recipientName(customerName)
-                .referenceId(event.getOrderReference())
+                .referenceId(event.getOrderCode())
                 .variables(mapOf(
                         "customerName", customerName,
-                        "orderCode", event.getOrderReference(),
+                        "orderCode", event.getOrderCode(),
                         "paymentMethod", String.valueOf(event.getPaymentMethod()),
                         "totalAmount", formatMoney(event.getTotalAmount()),
-                        "itemsHtml", itemsTableHtml(event.getProducts())))
+                        "itemsHtml", itemsTableHtml(event.getItems())))
                 .metadata(mapOf(
                         "totalAmount", event.getTotalAmount(),
                         "paymentMethod", String.valueOf(event.getPaymentMethod()),
-                        "itemCount", event.getProducts() == null ? 0 : event.getProducts().size()))
+                        "itemCount", event.getItems() == null ? 0 : event.getItems().size()))
                 .build());
     }
 
-    @KafkaListener(topics = "payment-topic", containerFactory = "kafkaListenerContainerFactory")
-    public void onPaymentCreated(PaymentConfirm event) {
-        String customerName = fullName(event.getCustomerFirstname(), event.getCustomerLastname());
+    @KafkaListener(topics = PaymentTopics.PAYMENT_CREATED, containerFactory = "kafkaListenerContainerFactory")
+    public void onPaymentCreated(PaymentCreatedEvent event) {
+        String customerName = fullName(event.getCustomer().getFirstName(), event.getCustomer().getLastName());
         notificationService.send(NotificationCommand.builder()
                 .type(NotificationType.PAYMENT_CONFIRMATION)
-                .dedupKey(NotificationType.PAYMENT_CONFIRMATION + ":" + event.getOrderReference())
+                .dedupKey(NotificationType.PAYMENT_CONFIRMATION + ":" + event.getOrderCode())
                 .userId(event.getCustomerId())
-                .recipient(event.getCustomerEmail())
+                .recipient(event.getCustomer().getEmail())
                 .recipientName(customerName)
-                .referenceId(event.getOrderReference())
+                .referenceId(event.getOrderCode())
                 .variables(mapOf(
                         "customerName", customerName,
-                        "orderCode", event.getOrderReference(),
+                        "orderCode", event.getOrderCode(),
                         "paymentMethod", String.valueOf(event.getPaymentMethod()),
                         "amount", formatMoney(event.getAmount())))
                 .metadata(mapOf(
@@ -97,7 +100,7 @@ public class NotificationEventConsumer {
                 .build());
     }
 
-    @KafkaListener(topics = "new-device-login-topic", containerFactory = "kafkaListenerContainerFactory")
+    @KafkaListener(topics = IdentityTopics.NEW_DEVICE_LOGIN, containerFactory = "kafkaListenerContainerFactory")
     public void onNewDeviceLogin(NewDeviceLoginEvent event) {
         notificationService.send(NotificationCommand.builder()
                 .type(NotificationType.NEW_DEVICE_LOGIN)
@@ -133,13 +136,13 @@ public class NotificationEventConsumer {
         return map;
     }
 
-    private static String itemsTableHtml(List<PurchaseResponse> items) {
+    private static String itemsTableHtml(List<OrderLineItem> items) {
         if (items == null || items.isEmpty()) {
             return "";
         }
         StringBuilder html = new StringBuilder("<table border=\"1\" cellpadding=\"6\" cellspacing=\"0\">"
                 + "<tr><th>Sản phẩm</th><th>Phân loại</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>");
-        for (PurchaseResponse item : items) {
+        for (OrderLineItem item : items) {
             html.append("<tr><td>").append(HtmlUtils.htmlEscape(String.valueOf(item.getProductName())))
                     .append("</td><td>").append(HtmlUtils.htmlEscape(String.valueOf(item.getSkuName())))
                     .append("</td><td>").append(item.getQuantity())

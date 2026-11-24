@@ -1,0 +1,232 @@
+<div class="admin-page">
+  <a class="back" routerLink="/admin/products"><mat-icon>arrow_back</mat-icon> Danh sách sản phẩm</a>
+  <div class="admin-head">
+    <div>
+      <h1>{{ isNew() ? 'Thêm sản phẩm' : product()?.name || 'Sản phẩm' }}</h1>
+      @if (product(); as p) {
+        <p class="muted">
+          #{{ p.id }} · Giá: {{ p.minPrice | priceRange: p.maxPrice }} ·
+          <span [class]="statusLabel[p.status].css">{{ statusLabel[p.status].label }}</span>
+        </p>
+      }
+    </div>
+    @if (product(); as p) {
+      @if (p.status === 'ACTIVE') {
+        <a mat-stroked-button [href]="'/p/' + p.slug" target="_blank"><mat-icon>open_in_new</mat-icon> Xem trên cửa hàng</a>
+      }
+    }
+  </div>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="split">
+    <div>
+      <!-- ---------------------------------------------------------------- thông tin -->
+      <section class="panel">
+        <h2><mat-icon>info</mat-icon> Thông tin chung</h2>
+        <form [formGroup]="infoForm" (ngSubmit)="saveInfo()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tên sản phẩm</mat-label>
+            <input matInput formControlName="name" />
+            <mat-error>Bắt buộc, tối đa 255 ký tự</mat-error>
+          </mat-form-field>
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Danh mục</mat-label>
+              <mat-select formControlName="categoryId">
+                @for (f of categories(); track f.category.id) {
+                  <mat-option [value]="f.category.id" [class.inactive]="!f.category.isActive">
+                    {{ f.label }}{{ f.category.isActive ? '' : ' (ẩn)' }}
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-error>Phải chọn danh mục</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Thương hiệu</mat-label>
+              <mat-select formControlName="brandId">
+                <mat-option [value]="null">Không có</mat-option>
+                @for (b of brands(); track b.id) {
+                  <mat-option [value]="b.id">{{ b.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Mô tả</mat-label>
+            <textarea matInput formControlName="description" rows="6"></textarea>
+          </mat-form-field>
+          <div class="form-actions">
+            <button mat-flat-button type="submit" [disabled]="saving()">
+              <mat-icon>save</mat-icon> {{ isNew() ? 'Tạo sản phẩm' : 'Lưu thông tin' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @if (product(); as p) {
+        <!-- ---------------------------------------------------------------- SKU -->
+        <section class="panel">
+          <h2><mat-icon>style</mat-icon> Phân loại (SKU) <span class="muted count">{{ p.skus.length }}</span></h2>
+          <table mat-table [dataSource]="p.skus" class="admin-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Tên</th>
+              <td mat-cell *matCellDef="let s">{{ s.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="code">
+              <th mat-header-cell *matHeaderCellDef>Mã SKU</th>
+              <td mat-cell *matCellDef="let s"><code>{{ s.skuCode }}</code></td>
+            </ng-container>
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef>Giá</th>
+              <td mat-cell *matCellDef="let s">
+                {{ s.price | vnd }}
+                @if (s.compareAtPrice) {
+                  <br /><small class="price-old">{{ s.compareAtPrice | vnd }}</small>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="attributes">
+              <th mat-header-cell *matHeaderCellDef>Thuộc tính</th>
+              <td mat-cell *matCellDef="let s" class="muted">{{ skuAttrText(s) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+              <td mat-cell *matCellDef="let s">
+                <span [class]="s.status === 'ACTIVE' ? 'badge badge-green' : 'badge badge-gray'">
+                  {{ s.status === 'ACTIVE' ? 'Đang bán' : 'Ngừng bán' }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let s" class="actions">
+                <button mat-icon-button (click)="editSku(s)" matTooltip="Sửa"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button (click)="toggleSku(s)" [matTooltip]="s.status === 'ACTIVE' ? 'Ngừng bán' : 'Mở bán'">
+                  <mat-icon>{{ s.status === 'ACTIVE' ? 'pause_circle' : 'play_circle' }}</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="skuColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: skuColumns" [class.editing]="row.id === editingSkuId()"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell muted empty" [attr.colspan]="skuColumns.length">Chưa có SKU - cần ít nhất 1 SKU đang bán để mở bán sản phẩm</td>
+            </tr>
+          </table>
+
+          <form class="sku-form" [formGroup]="skuForm" (ngSubmit)="saveSku()">
+            <h3>{{ editingSkuId() ? 'Sửa SKU #' + editingSkuId() : 'Thêm SKU mới' }}</h3>
+            @if (attributes().length) {
+              <div class="attr-grid">
+                @for (a of attributes(); track a.id) {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>{{ a.name }}</mat-label>
+                    <mat-select [value]="skuValues()[a.id] ?? null" (selectionChange)="setSkuValue(a.id, $event.value)">
+                      <mat-option [value]="null">—</mat-option>
+                      @for (v of a.values; track v.id) {
+                        <mat-option [value]="v.id" [disabled]="!v.isActive">{{ v.value }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+              </div>
+              <button mat-button type="button" (click)="suggestSkuName()" class="suggest">
+                <mat-icon>auto_fix_high</mat-icon> Tạo tên & mã từ thuộc tính
+              </button>
+            }
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Tên phân loại</mat-label>
+                <input matInput formControlName="name" placeholder="vd Đen / 256GB" />
+                <mat-error>Bắt buộc</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Mã SKU</mat-label>
+                <input matInput formControlName="skuCode" placeholder="vd IP15-DEN-256" />
+                <mat-error>Bắt buộc, tối đa 64 ký tự</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Giá bán (₫)</mat-label>
+                <input matInput type="number" min="0" formControlName="price" />
+                <mat-error>Giá phải >= 0</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Giá gốc (₫)</mat-label>
+                <input matInput type="number" min="0" formControlName="compareAtPrice" />
+                <mat-hint>Để trống nếu không giảm giá</mat-hint>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Khối lượng (g)</mat-label>
+                <input matInput type="number" min="0" formControlName="weightGram" />
+              </mat-form-field>
+            </div>
+            <div class="form-actions">
+              @if (editingSkuId()) {
+                <button mat-button type="button" (click)="editSku(null)">Hủy</button>
+              }
+              <button mat-flat-button type="submit">
+                <mat-icon>{{ editingSkuId() ? 'save' : 'add' }}</mat-icon> {{ editingSkuId() ? 'Lưu SKU' : 'Thêm SKU' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      }
+    </div>
+
+    @if (product(); as p) {
+      <div>
+        <!-- ---------------------------------------------------------------- trạng thái -->
+        <section class="panel">
+          <h2><mat-icon>flag</mat-icon> Trạng thái</h2>
+          <mat-button-toggle-group [value]="p.status" (change)="changeStatus($event.value)" class="status-toggle">
+            <mat-button-toggle value="DRAFT">Nháp</mat-button-toggle>
+            <mat-button-toggle value="ACTIVE">Đang bán</mat-button-toggle>
+            <mat-button-toggle value="HIDDEN">Ẩn</mat-button-toggle>
+          </mat-button-toggle-group>
+          <p class="muted small">Chỉ sản phẩm "Đang bán" mới hiện cho khách. Cần ít nhất 1 SKU đang bán.</p>
+        </section>
+
+        <!-- ---------------------------------------------------------------- ảnh -->
+        <section class="panel">
+          <h2><mat-icon>image</mat-icon> Hình ảnh <span class="muted count">{{ p.images.length }}</span></h2>
+          <div class="images">
+            @for (img of p.images; track img.id; let first = $first) {
+              <figure>
+                <img [src]="img.url" alt="" (error)="onImgError($event)" />
+                @if (first) {
+                  <span class="badge badge-yellow cover">Ảnh đại diện</span>
+                }
+                <figcaption>{{ skuName(img.skuId) }}</figcaption>
+                <button mat-icon-button class="del" (click)="deleteImage(img.id)" matTooltip="Xóa ảnh">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </figure>
+            } @empty {
+              <p class="muted">Chưa có ảnh</p>
+            }
+          </div>
+          <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+            <mat-label>URL ảnh</mat-label>
+            <input matInput [(ngModel)]="imageUrl" placeholder="https://..." />
+            <mat-hint>TODO file-service: hiện dán URL ảnh có sẵn</mat-hint>
+          </mat-form-field>
+          <div class="img-row">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Gắn với SKU</mat-label>
+              <mat-select [(ngModel)]="imageSkuId">
+                <mat-option [value]="null">Ảnh chung</mat-option>
+                @for (s of p.skus; track s.id) {
+                  <mat-option [value]="s.id">{{ s.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button (click)="addImage()" [disabled]="!imageUrl.trim()"><mat-icon>add_photo_alternate</mat-icon> Thêm ảnh</button>
+          </div>
+        </section>
+      </div>
+    }
+  </div>
+</div>

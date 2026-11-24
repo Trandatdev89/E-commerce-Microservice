@@ -23,13 +23,14 @@ server:
       max-file-size: 10MB
       max-request-size: 10MB
 
-LEGEND:
-  CLOUD_NAME: ddjw9j8j6
-  API_KEY: 534695473389391
-  API_SECRET: 7UAHnlL3AZnHon3uRPTF0RMAUpg
-
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
   api-docs:
     path: /api-docs
+
+project01:
+  common:
+    security:
+      # Mặc định của common-security-jwt + /public/**: xem sản phẩm, danh mục, thương hiệu không cần đăng nhập
+      white-list: /swagger-ui.html,/auth/**,/swagger-ui/**,/v3/api-docs/**,/swagger-resources/**,/api-docs/**,/aggregate/**,/public/**
