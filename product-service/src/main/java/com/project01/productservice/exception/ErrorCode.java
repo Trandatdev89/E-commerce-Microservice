@@ -4,10 +4,6 @@ package com.project01.productservice.exception;
 import com.project01.common.core.exception.BaseErrorCode;
 import org.springframework.http.HttpStatus;
 
-/**
- * Mã lỗi nghiệp vụ của product-service, dạng PRD_ER_xxx. Lỗi chung (400, 401, 403, 500...)
- * dùng CommonErrorCode trong common-core.
- */
 public enum ErrorCode implements BaseErrorCode {
     PRODUCT_NOT_MATCH("PRD_ER_005", "Sản phẩm không phù hợp", HttpStatus.BAD_REQUEST),
     CATEGORY_NOTFOUND("PRD_ER_006", "Không tìm thấy danh mục", HttpStatus.NOT_FOUND),

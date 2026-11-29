@@ -30,6 +30,7 @@
         <module>contracts/cart-contract</module>
         <module>contracts/payment-contract</module>
         <module>contracts/order-contract</module>
+        <module>contracts/inventory-contract</module>
 
         <module>config-server</module>
         <module>discovery-server</module>
@@ -37,6 +38,7 @@
         <module>identity-service</module>
         <module>profile-service</module>
         <module>product-service</module>
+        <module>inventory-service</module>
         <module>cart-service</module>
         <module>order-service</module>
         <module>payment-service</module>
@@ -140,6 +142,11 @@
             <dependency>
                 <groupId>com.project01</groupId>
                 <artifactId>order-contract</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.project01</groupId>
+                <artifactId>inventory-contract</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

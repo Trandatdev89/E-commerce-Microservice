@@ -8,7 +8,6 @@ import com.project01.productservice.dto.response.AttributeValueResponse;
 import java.util.List;
 
 public interface AttributeService {
-    /** Thuộc tính kèm danh sách giá trị. activeOnly = true cho bộ lọc phía khách */
     List<AttributeResponse> getAll(boolean activeOnly);
 
     AttributeResponse create(AttributeRequest request);
@@ -19,6 +18,5 @@ public interface AttributeService {
 
     AttributeValueResponse updateValue(Long valueId, AttributeValueRequest request);
 
-    /** Ẩn giá trị (SKU cũ vẫn tham chiếu nên không xóa cứng) */
     void deactivateValue(Long valueId);
 }

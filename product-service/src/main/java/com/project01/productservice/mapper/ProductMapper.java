@@ -14,10 +14,6 @@ import com.project01.contract.product.dto.PurchaseItemResponse;
 import com.project01.contract.product.dto.SkuAttributeResponse;
 import com.project01.contract.product.dto.SkuResponse;
 
-/**
- * Ghép dữ liệu từ nhiều bảng thành response. Entity không có quan hệ JPA nên mỗi bảng liên quan
- * được lấy 1 lần theo danh sách id (tránh N+1) rồi ghép trong bộ nhớ.
- */
 @Component
 @RequiredArgsConstructor
 public class ProductMapper {

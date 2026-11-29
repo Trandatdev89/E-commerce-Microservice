@@ -67,11 +67,11 @@ public class ProductServiceImpl implements ProductService {
                 : categoryService.getSelfAndDescendantIds(request.getCategoryId());
 
         Specification<Product> spec = base
-                .and(nameContains(request.getKeyword()))
-                .and(inCategories(categoryIds))
-                .and(hasBrand(request.getBrandId()))
-                .and(priceBetween(request.getMinPrice(), request.getMaxPrice()))
-                .and(hasAnyAttributeValue(request.getAttributeValueIds()));
+                .or(nameContains(request.getKeyword()))
+                .or(inCategories(categoryIds))
+                .or(hasBrand(request.getBrandId()))
+                .or(priceBetween(request.getMinPrice(), request.getMaxPrice()))
+                .or(hasAnyAttributeValue(request.getAttributeValueIds()));
 
         Page<Product> page = productRepository.findAll(spec,
                 PageRequest.of(request.getPage(), request.getSize(), request.getSort().toSort()));
@@ -134,10 +134,6 @@ public class ProductServiceImpl implements ProductService {
         return getAdminById(id);
     }
 
-    /**
-     * DRAFT -> ACTIVE: phải có ít nhất 1 SKU đang bán và danh mục đang hiển thị.
-     * HIDDEN dùng thay cho xóa cứng (đơn hàng cũ còn tham chiếu SKU).
-     */
     @Override
     @Transactional
     public ProductDetailResponse changeStatus(Long id, ProductStatus status) {

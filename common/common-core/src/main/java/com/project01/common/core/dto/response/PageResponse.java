@@ -10,10 +10,6 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Kết quả phân trang dùng chung cho mọi service. Dùng thay cho trả thẳng Page của Spring Data,
- * vì JSON của Page (pageable, sort...) dài, lộ chi tiết nội bộ và có thể đổi giữa các phiên bản Spring.
- */
 @Getter
 @Builder
 @NoArgsConstructor
@@ -22,7 +18,6 @@ public class PageResponse<T> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private List<T> content;
-    /** Trang hiện tại, bắt đầu từ 0 */
     private int page;
     private int size;
     private long totalElements;

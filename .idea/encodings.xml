@@ -28,9 +28,25 @@
     <file url="file://$PROJECT_DIR$/common/common-web/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/common/common-web/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/config-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/cart-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/cart-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/identity-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/identity-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/inventory-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/inventory-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/order-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/order-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/payment-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/payment-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/product-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/product-contract/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/profile-contract/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/contracts/profile-contract/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/discovery-server/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/identity-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/identity-service/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/inventory-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/inventory-service/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/notification-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/notification-service/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/order-service/src/main/java" charset="UTF-8" />

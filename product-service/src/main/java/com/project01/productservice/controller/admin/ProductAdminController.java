@@ -16,11 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import com.project01.contract.product.dto.SkuResponse;
 
-/**
- * Quản lý sản phẩm, SKU, ảnh cho ADMIN và SELLER.
- * Lưu ý: chưa có khái niệm shop nên SELLER đang sửa được mọi sản phẩm; khi làm seller-service
- * cần thêm shop_id vào prd_product và kiểm tra quyền sở hữu.
- */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/private")

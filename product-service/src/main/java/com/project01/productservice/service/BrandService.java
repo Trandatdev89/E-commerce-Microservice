@@ -13,7 +13,6 @@ public interface BrandService {
 
     BrandResponse update(Long id, BrandRequest request);
 
-    /** Ẩn thương hiệu (không xóa cứng) */
     void deactivate(Long id);
 
     Brand getById(Long id);

@@ -18,7 +18,6 @@ public class Category extends AuditEntity {
     @Column(name = "id")
     private Long id;
 
-    /** Danh mục cha, NULL nếu là danh mục gốc. Lưu id thay vì @ManyToOne. */
     @Column(name = "parent_id")
     private Long parentId;
 

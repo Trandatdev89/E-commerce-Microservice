@@ -29,6 +29,12 @@ spring:
             - Path=${api.prefix}/product/**
           filters:
             - StripPrefix=2
+        - id: inventory-service
+          uri: lb:http://inventory-service
+          predicates:
+            - Path=${api.prefix}/inventory/**
+          filters:
+            - StripPrefix=2
         - id: order-service
           uri: lb:http://order-service
           predicates:
@@ -102,6 +108,12 @@ spring:
             - Path=${api.prefix}/aggregate/cart/v3/api-docs
           filters:
             - RewritePath=${api.prefix}/aggregate/cart/v3/api-docs, /cart/api-docs
+        - id: inventory-service_api_docs
+          uri: lb:http://inventory-service
+          predicates:
+            - Path=${api.prefix}/aggregate/inventory/v3/api-docs
+          filters:
+            - RewritePath=${api.prefix}/aggregate/inventory/v3/api-docs, /inventory/api-docs
 
 
 springdoc:
@@ -121,5 +133,7 @@ springdoc:
     urls[5].url: ${api.prefix}/aggregate/notification/v3/api-docs
     urls[6].name: cart-service
     urls[6].url: ${api.prefix}/aggregate/cart/v3/api-docs
+    urls[7].name: inventory-service
+    urls[7].url: ${api.prefix}/aggregate/inventory/v3/api-docs
   api-docs:
     path: /api-docs

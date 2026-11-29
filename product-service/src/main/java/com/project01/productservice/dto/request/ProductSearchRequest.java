@@ -10,27 +10,17 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Tham số tìm kiếm sản phẩm, nhận qua query string.
- * Vd: ?keyword=ao&categoryId=3&minPrice=100000&maxPrice=500000&attributeValueIds=3,7&sort=PRICE_ASC&page=0&size=20
- * <p>
- * Không dùng @Builder: Spring bind query string bằng constructor không tham số + setter, nên giá trị mặc định
- * phải khởi tạo trực tiếp trên field (với @Builder.Default có thể bị bỏ qua).
- */
 @Data
 @NoArgsConstructor
 public class ProductSearchRequest {
     private String keyword;
-    /** Lọc theo danh mục, bao gồm cả các danh mục con */
     private Long categoryId;
     private Long brandId;
     @PositiveOrZero(message = "minPrice phải >= 0")
     private BigDecimal minPrice;
     @PositiveOrZero(message = "maxPrice phải >= 0")
     private BigDecimal maxPrice;
-    /** Sản phẩm có ít nhất 1 SKU đang bán mang 1 trong các giá trị này, vd Đỏ hoặc Xanh */
     private List<Long> attributeValueIds;
-    /** Chỉ dùng cho API quản trị; API public luôn là ACTIVE */
     private ProductStatus status;
     private ProductSort sort = ProductSort.NEWEST;
     @Min(value = 0, message = "page phải >= 0")

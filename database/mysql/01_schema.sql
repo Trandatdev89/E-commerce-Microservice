@@ -347,8 +347,9 @@ CREATE TABLE IF NOT EXISTS inv_stock_movement (
     id           BIGINT       NOT NULL AUTO_INCREMENT COMMENT 'Khóa chính',
     sku_id       BIGINT       NOT NULL COMMENT 'ref prd_sku.id (không FK)',
     warehouse_id BIGINT       NOT NULL COMMENT 'FK -> inv_warehouse.id',
-    type         VARCHAR(20)  NOT NULL COMMENT 'IN (nhập), OUT (xuất bán), RETURN (khách trả), ADJUST (kiểm kê điều chỉnh)',
+    type         VARCHAR(20)  NOT NULL COMMENT 'IN (nhập +), OUT (xuất bán -), RETURN (khách trả +), ADJUST_IN (kiểm kê thừa +), ADJUST_OUT (kiểm kê thiếu -)',
     quantity     INT          NOT NULL COMMENT 'Số lượng thay đổi, luôn dương; chiều tăng/giảm xác định theo type',
+    on_hand_after INT         NULL     COMMENT 'Tồn thực tế (on_hand) sau phát sinh, để đối soát nhanh',
     ref_code     VARCHAR(50)  NULL     COMMENT 'Mã chứng từ liên quan: order_code, mã phiếu nhập...',
     note         VARCHAR(255) NULL     COMMENT 'Ghi chú',
     created_at   DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT 'Thời điểm phát sinh',
@@ -358,7 +359,7 @@ CREATE TABLE IF NOT EXISTS inv_stock_movement (
     KEY idx_inv_movement_ref (ref_code),
     CONSTRAINT fk_inv_movement_warehouse FOREIGN KEY (warehouse_id) REFERENCES inv_warehouse (id),
     CONSTRAINT ck_inv_movement_quantity CHECK (quantity > 0),
-    CONSTRAINT ck_inv_movement_type CHECK (type IN ('IN', 'OUT', 'RETURN', 'ADJUST'))
+    CONSTRAINT ck_inv_movement_type CHECK (type IN ('IN', 'OUT', 'RETURN', 'ADJUST_IN', 'ADJUST_OUT'))
 ) ENGINE=InnoDB COMMENT='[Data] Lịch sử nhập / xuất kho (chỉ thêm, không sửa / xóa)';
 
 

@@ -27,6 +27,7 @@
         <module name="chat-service" />
         <module name="profile-service" />
         <module name="notification-service" />
+        <module name="inventory-service" />
         <module name="payment-service" />
         <module name="common-kafka" />
         <module name="product-contract" />
@@ -36,6 +37,7 @@
         <module name="common-web" />
         <module name="order-service" />
         <module name="identity-service" />
+        <module name="inventory-contract" />
         <module name="common-core" />
       </profile>
     </annotationProcessing>
@@ -59,6 +61,8 @@
       <module name="discovery-server" options="-parameters" />
       <module name="identity-contract" options="-parameters" />
       <module name="identity-service" options="-parameters" />
+      <module name="inventory-contract" options="-parameters" />
+      <module name="inventory-service" options="-parameters" />
       <module name="notification-service" options="-parameters" />
       <module name="order-contract" options="-parameters" />
       <module name="order-service" options="-parameters" />
